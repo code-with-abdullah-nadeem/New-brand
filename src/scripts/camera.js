@@ -43,10 +43,21 @@ const pose = () => {
   const t = bench.tall,
     H = bench.h;
   const step = t ? clamp(844 / H, 1, 1.5) : 1;
+  const low = !t && H < 720; // a short window: the parts move up, out of the way of the words
   return open
     ? t
       ? { k: 1, rx: -1.12, ry: 0, rz: -Math.PI / 2, d: 108 * step, az: -2.7, sx: -0.4, sy: 0.24, sway: 0 }
-      : { k: 1, rx: 0.2, ry: -1.12, rz: 0, d: Math.max(41, 62 / bench.aspect), az: -2.7, sx: 0, sy: -0.06, sway: 0 }
+      : {
+          k: 1,
+          rx: 0.2,
+          ry: -1.12,
+          rz: 0,
+          d: Math.max(41, 62 / bench.aspect) * (low ? 1.08 : 1),
+          az: -2.7,
+          sx: 0,
+          sy: low ? 0.05 : -0.06,
+          sway: 0,
+        }
     : t
       ? { k: 0, rx: 0.3, ry: -0.74, rz: 0, d: 40 * step, az: 0, sx: 0, sy: 0.17, sway: 1 }
       : { k: 0, rx: 0.28, ry: -0.8, rz: 0, d: Math.max(20.5, 31 / bench.aspect), az: 0, sx: 0, sy: 0.02, sway: 1 };
@@ -142,7 +153,7 @@ function placeTags() {
       d = `M${s.x} ${s.y}H${x - 26}L${x - 4} ${y}`;
       t.li.style.transform = `translate(${x}px,${y - h / 2}px)`;
     } else {
-      y = H * t.part.row;
+      y = H * (H < 720 ? (t.part.row > 0.5 ? 0.66 : t.part.row * 0.8) : t.part.row);
       x = clamp(s.x - w / 2, 24, W - w - 24);
       d = `M${s.x} ${s.y}V${t.part.row > 0.5 ? y : y + h - 4}`;
       t.li.style.transform = `translate(${x}px,${y}px)`;
@@ -170,6 +181,7 @@ function choose(id) {
 }
 function apart(on) {
   open = on;
+  $('#bench').classList.toggle('open', on);
   const b = $('#apart');
   b.setAttribute('aria-pressed', on);
   b.firstElementChild.textContent = on ? 'Put it together' : 'Take it apart';
