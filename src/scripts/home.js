@@ -370,6 +370,19 @@ function measure() {
   sec.end.l = Math.max(1, maxS - sec.end.t);
 }
 
+// upright windows: lower the eye if its reflection (our mark) would land on the headline.
+// 0.204, 0.347 and 0.135 are the mark's offset and half size, in eye radii (see gl/eye.js)
+function clearOfHeadline() {
+  const line = $('#lookH .l2'),
+    m = Math.min(stage.w, stage.h) / 2,
+    b = Math.min(0.97, (0.64 * stage.h) / Math.min(stage.w, stage.h)),
+    half = 0.135 * b * m;
+  if (line.offsetLeft + line.offsetWidth + 8 < stage.w / 2 + 0.204 * b * m - half) return 0.1;
+  // the last term leaves room for the reflection to drift when the eye looks up
+  const centre = line.offsetTop + line.offsetHeight * 0.9 + 14 + half + 0.06 * b * m;
+  return Math.min(0.1, (stage.h / 2 - centre) / m - 0.347 * b);
+}
+
 function build(keep) {
   const y = scrollY;
   mst?.kill();
@@ -440,7 +453,7 @@ function build(keep) {
     1,
   );
   tl.fromTo('#lookHint', { opacity: 1 }, { opacity: 0, duration: px('look', 0.04) - px('look', 0), immediateRender: false }, 1);
-  if (tall) S.eye.y = 0.1;
+  if (tall) S.eye.y = clearOfHeadline();
   to(E, 'look', 0.012, 0.27, { R: 5.4 }, 'dive');
   to(E, 'look', 0.012, 0.25, { pupil: 0.72 }, 'power1.inOut');
   to(E, 'look', 0.1, 0.18, { hole: 1 });

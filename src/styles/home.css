@@ -1070,6 +1070,18 @@ html.calm .s-look .fb {
   object-fit: cover;
   z-index: -1;
 }
+/* upright windows: keep the reflection in the eye below the headline */
+@media (max-width: 899px) and (max-aspect-ratio: 1/1) {
+  html.calm .s-look .fb {
+    top: max(45svh - 62vw, 92px + 1.6 * clamp(80px, min(25.4vw, 17svh), 150px) - 36vw);
+  }
+  html.calm .look-sub p {
+    text-shadow:
+      0 0 4px #000,
+      0 0 12px #000,
+      0 0 24px #000;
+  }
+}
 html.calm .look-h {
   inset: 0 0 auto;
   height: 100vh;
