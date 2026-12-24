@@ -1,0 +1,119 @@
+---
+import Base from '../layouts/Base.astro';
+import Dial from '../components/Dial.astro';
+import Pic from '../components/Pic.astro';
+import Next from '../components/Next.astro';
+import Foot from '../components/Foot.astro';
+import type { ImageMetadata } from 'astro';
+import '../styles/photos.css';
+import { PHOTOS } from '../data/photos.js';
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.webp', { eager: true });
+const src = (id: string) => files[`../assets/img/${id}.webp`].default.src;
+---
+
+<Base
+  page="photos"
+  tone="light"
+  title="Photos, taken through ØYE 1"
+  description="Twelve pictures on a light table. Go over them with a loupe, open one, and move the focus after the fact. Your own roll waits here until seven in the morning."
+>
+  <main id="main">
+    <section class="table" id="table">
+      <div class="table-s">
+        <canvas id="gl" aria-hidden="true"></canvas>
+        <div class="table-hit" id="tableHit"></div>
+        <h1 class="table-h" id="tableH">
+          Thirty six frames. Twelve&nbsp;kept.
+        </h1>
+        <p class="table-p" id="tableP" aria-hidden="true"></p>
+      </div>
+    </section>
+
+    <section class="mine sheet" id="roll" aria-labelledby="rollH">
+      <h2 id="rollH" data-pull>
+        Your roll
+      </h2>
+      <div class="mine-t">
+        <p class="lead" id="rollP">
+          You have not taken anything yet. Go and look at something.
+        </p>
+        <a class="btn" id="rollA" href="/try" data-lock>
+          <span>Look through it</span>
+        </a>
+      </div>
+      <ol class="film" id="film" hidden></ol>
+    </section>
+
+    <section class="more all" id="all" aria-labelledby="allH">
+      <h2 id="allH" class="vh">
+        All twelve
+      </h2>
+      {PHOTOS.map((p, i) => (
+        <button class="more-r" type="button" data-open={i}>
+          <span class="lid">
+            <span class="lid-t">{p.place}</span>
+            <span class="lid-p" aria-hidden="true">
+              <img src={src(p.id)} alt="" loading="lazy" decoding="async" />
+            </span>
+            <span class="lid-b" aria-hidden="true">
+              {p.place}
+            </span>
+          </span>
+          <span class="all-t">
+            {p.title}
+            <br />
+            <span class="mut">
+              {p.time}, f/{p.stop}
+            </span>
+          </span>
+        </button>
+      ))}
+      <div class="plain">
+        {PHOTOS.map(p => (
+          <figure>
+            <Pic name={p.id} alt={p.alt} />
+            <figcaption>
+              {p.title}
+              <br />
+              <span class="mut">
+                {p.place}, {p.time}, f/{p.stop}
+              </span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </section>
+    <Next page="photos" />
+    <Foot />
+  </main>
+
+  <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-labelledby="vT" hidden data-lenis-prevent>
+    <canvas id="vgl" aria-hidden="true"></canvas>
+    <button class="aim" id="vAim" type="button" aria-label="Focus here. Arrow keys look around."></button>
+    <div class="af" id="af" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="v-t">
+      <h2 id="vT"></h2>
+      <p id="vP"></p>
+    </div>
+    <div class="v-b">
+      <button class="btn btn-line" id="vMark" type="button" aria-pressed="false" data-lock>
+        <span>Circle it</span>
+      </button>
+      <button class="btn btn-line" id="vNext" type="button" data-lock>
+        <span>Next one</span>
+      </button>
+      <button class="btn" id="vClose" type="button" data-lock>
+        <span>Back to the table</span>
+      </button>
+    </div>
+    <Dial id="vDial" />
+  </div>
+  <script>
+    import '../scripts/photos.js';
+  </script>
+</Base>

@@ -1,0 +1,106 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import Next from '../components/Next.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/reserve.css';
+import { LOOK } from '../data/finishes.js';
+const DEAL = [
+  ['Price', '612 dollars', 'In any finish. The engraving is included.'],
+  ['Due today', 'Nothing', 'Reserving is a promise, and only half of one.'],
+  ['Leaves us', 'In March', 'In the order people reserved.'],
+  ['Comes back', '60 days', 'Look at things with it for two months. If you stopped looking, send it back.'],
+  ['Repairs', 'For life', 'By one person, who remembers yours.'],
+];
+---
+
+<Base
+  page="reserve"
+  tone="light"
+  title="Reserve ØYE 1"
+  description="Pick a finish and watch your name being engraved on the barrel. ØYE is imaginary, so nothing is sent and nothing is charged."
+>
+  <main id="main">
+    <section class="desk" id="desk">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <Pic class="fb" name="fb_lens" eager alt="ØYE 1, a short black lens with a knurled ring and a button on top" />
+      <div class="grab" id="grab" aria-hidden="true"></div>
+      <form class="order" id="order" autocomplete="off" novalidate>
+        <div class="f o-n">
+          <h1>
+            <label for="nm">Put your name on&nbsp;it</label>
+          </h1>
+          <input
+            id="nm"
+            name="nm"
+            type="text"
+            maxlength="40"
+            spellcheck="false"
+            autocapitalize="words"
+            enterkeyhint="done"
+            aria-describedby="nmE"
+          />
+          <p class="small" id="nmE">
+            Up to 14 letters, opposite&nbsp;ours.
+          </p>
+        </div>
+        <div class="o-f">
+          <div class="sw" role="radiogroup" aria-label="Finish">
+            {LOOK.map((l, i) => (
+              <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-lock>
+                <i class={`c-${l.name.toLowerCase()}`}></i>
+                <span>{l.name}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+        <div class="o-b">
+          <button class="btn o-go" id="go" type="submit" data-lock>
+            <span>Reserve number 0418</span>
+          </button>
+          <p class="small">ØYE is imaginary. Nothing is sent, nothing is&nbsp;charged.</p>
+        </div>
+      </form>
+    </section>
+
+    <section class="deal sheet" aria-labelledby="dealH">
+      <h2 id="dealH">
+        <span data-pull>What you pay today</span> <span data-pull>is attention.</span>
+      </h2>
+      <ul class="rows" data-focus id="deal">
+        {DEAL.map(([k, v, n]) => (
+          <li data-row>
+            <span class="k">{k}</span>
+            <span class="v">{v}</span>
+            <span class="n">{n}</span>
+          </li>
+        ))}
+      </ul>
+      <p class="lead deal-n">All of this would be true if ØYE were&nbsp;real.</p>
+    </section>
+    <Next page="reserve" />
+    <Foot />
+  </main>
+
+  <div class="print" id="print" role="dialog" aria-modal="true" aria-labelledby="printH" hidden data-lenis-prevent>
+    <h2 id="printH" class="vh">
+      Number 0418 is yours
+    </h2>
+    <div class="print-i" id="printI">
+      <canvas id="printC" width="1200" height="1500" role="img" aria-label="A print of your camera"></canvas>
+      <i class="dev" id="dev"></i>
+    </div>
+    <div class="print-b">
+      <p id="printP" role="status"></p>
+      <button class="btn" id="keep" type="button" data-lock>
+        <span>Save the picture</span>
+      </button>
+      <button class="btn btn-line" id="again" type="button" data-lock>
+        <span>Change something</span>
+      </button>
+    </div>
+  </div>
+  <script>
+    import '../scripts/reserve.js';
+  </script>
+</Base>

@@ -1,0 +1,360 @@
+.bench {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+  overflow: clip;
+  background: #d7dedc;
+  color: var(--fi, #000);
+}
+.bench #gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.grab {
+  position: absolute;
+  inset: 0;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.grab:active {
+  cursor: grabbing;
+}
+.bench .dial {
+  position: absolute;
+}
+.c-soot {
+  --c: #17191a;
+}
+.c-salt {
+  --c: #e4e7e5;
+}
+.c-fjord {
+  --c: #1d6a72;
+}
+.bench-t {
+  position: absolute;
+  left: var(--gut);
+  bottom: 188px;
+  pointer-events: none;
+  max-width: 330px;
+}
+.bench-t h1 {
+  font-size: 64px;
+}
+.bench-t p {
+  margin-top: 6px;
+  font-size: 22px;
+  line-height: 1.15;
+  min-height: 2.3em;
+}
+.bench-c {
+  position: absolute;
+  left: var(--gut);
+  right: var(--gut);
+  bottom: 66px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.bench-c .btn-line {
+  min-height: 52px;
+  border-radius: 16px;
+}
+.leads {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+.leads path {
+  fill: none;
+  stroke: var(--fi, #000);
+  stroke-width: 1.5;
+}
+.leads circle {
+  fill: var(--fi, #000);
+}
+.parts {
+  list-style: none;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.parts[hidden] {
+  display: none;
+}
+.parts li {
+  position: absolute;
+  left: 0;
+  top: 0;
+  opacity: 0;
+  will-change: transform;
+}
+.parts button {
+  pointer-events: auto;
+  min-height: 40px;
+  padding: 8px 10px 4px;
+  border-radius: 12px;
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.3s var(--e),
+    color 0.3s var(--e);
+}
+.parts button[aria-pressed='true'],
+.parts button:hover {
+  background: var(--fi, #000);
+  color: var(--fk, #fff);
+}
+@media (min-width: 900px) {
+  .bench-t {
+    bottom: 32px;
+    max-width: 420px;
+  }
+  .bench-t h1 {
+    font-size: 112px;
+  }
+  .bench-t p {
+    font-size: 26px;
+  }
+  .bench-c {
+    left: auto;
+    bottom: 32px;
+    justify-content: flex-end;
+  }
+  .parts button {
+    font-size: 26px;
+  }
+}
+@media (min-width: 900px) and (max-width: 1199px) {
+  .bench-c {
+    bottom: 72px;
+  }
+  .bench-t p {
+    max-width: 300px;
+    font-size: 22px;
+  }
+}
+@media (max-height: 560px) {
+  .bench-t {
+    bottom: auto;
+    top: 72px;
+  }
+  .bench-t h1 {
+    font-size: 52px;
+  }
+  .bench-c {
+    bottom: 60px;
+  }
+}
+
+.say,
+.spec,
+.box {
+  --mut: #475150;
+}
+.say {
+  background: #fff;
+  color: #000;
+  padding-top: 120px;
+}
+.say h2 {
+  font-size: clamp(76px, 21.6vw, 440px);
+  line-height: 0.84;
+}
+.say span {
+  display: block;
+}
+.spec {
+  background: #fff;
+  color: #000;
+  padding-top: 24px;
+}
+.real {
+  background: var(--iris);
+  color: #000;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 40px;
+  overflow-x: clip;
+}
+.real-t {
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+.real-t p {
+  max-width: 34ch;
+}
+.real .mut {
+  color: #1c2422;
+}
+.range {
+  display: block;
+  max-width: 440px;
+}
+.range input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 48px;
+  background: none;
+  cursor: grab;
+}
+.range input::-webkit-slider-runnable-track {
+  height: 3px;
+  background: #000;
+}
+.range input::-moz-range-track {
+  height: 3px;
+  background: #000;
+}
+.range input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+  margin-top: -20px;
+  border-radius: 50%;
+  background: #000;
+  border: 10px solid #000;
+  box-shadow: inset 0 0 0 3px var(--iris);
+}
+.range input::-moz-range-thumb {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #000;
+  border: 10px solid #000;
+}
+.real-s {
+  --mm: 3.78px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--mm) * 6);
+  align-items: center;
+  min-height: calc(var(--mm) * 64);
+}
+.card {
+  flex: none;
+  width: calc(var(--mm) * 85.6);
+  height: calc(var(--mm) * 53.98);
+  border-radius: calc(var(--mm) * 3.18);
+  border: 2px solid #000;
+  position: relative;
+}
+.card i {
+  position: absolute;
+  border-radius: calc(var(--mm) * 1);
+}
+.card i:first-child {
+  left: 11%;
+  top: 36%;
+  width: 14%;
+  height: 20%;
+  border: 2px solid #000;
+}
+.card i:last-child {
+  left: 11%;
+  right: 36%;
+  bottom: 16%;
+  height: 2px;
+  background: #000;
+}
+.face {
+  flex: none;
+  width: calc(var(--mm) * 62);
+  height: calc(var(--mm) * 62);
+  max-width: none;
+}
+@media (min-width: 900px) {
+  .real {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    align-items: center;
+    padding-block: 144px;
+  }
+}
+.box {
+  background: #fff;
+  color: #000;
+}
+.box-h {
+  font-size: var(--l);
+  line-height: 1.1;
+  margin-bottom: 12px;
+}
+.box-l {
+  list-style: none;
+  padding: 0;
+  font-size: clamp(76px, 18vw, 300px);
+  line-height: 0.86;
+}
+.box-l li {
+  border-top: 1px solid #000;
+  padding: 0.1em 0 0.02em;
+}
+.no {
+  position: relative;
+  width: 100%;
+}
+.no s {
+  text-decoration: none;
+  color: #9aa5a2;
+}
+.no svg {
+  position: absolute;
+  left: -1%;
+  top: 22%;
+  width: min(100%, 3.5em);
+  height: 0.5em;
+  overflow: visible;
+}
+.no path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 12;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+}
+html.calm .bench {
+  background: #000;
+  color: #fff;
+  height: auto;
+  min-height: 0;
+  padding: 96px var(--gut) 32px;
+  display: grid;
+  gap: 24px;
+}
+html.calm .bench #gl,
+html.calm .grab,
+html.calm .bench-c,
+html.calm .leads {
+  display: none;
+}
+html.calm .bench .fb {
+  width: min(100%, 900px);
+  height: auto;
+  max-height: 60vh;
+  object-fit: contain;
+  margin: auto;
+}
+html.calm .bench-t {
+  position: static;
+}
+
+.real-s.up .card {
+  width: calc(var(--mm) * 53.98);
+  height: calc(var(--mm) * 85.6);
+}
+.real-s.up .face {
+  margin-inline: calc(50% - var(--mm) * 31);
+}

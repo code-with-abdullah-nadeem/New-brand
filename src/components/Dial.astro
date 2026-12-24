@@ -1,0 +1,8 @@
+---
+const { id = 'dial', class: cls = '' } = Astro.props;
+---
+
+<div class:list={['dial', cls]} id={id} aria-hidden="true" data-lenis-prevent>
+  <div class="dial-drum"></div>
+  <i class="dial-mark"></i>
+</div>

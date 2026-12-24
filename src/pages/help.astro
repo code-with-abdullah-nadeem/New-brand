@@ -1,0 +1,241 @@
+---
+import Base from '../layouts/Base.astro';
+import Next from '../components/Next.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/help.css';
+import { HELP, CARE, HINTS } from '../data/help.js';
+const total = HELP.reduce((n, g) => n + g.items.length, 0);
+const TAU = Math.PI * 2;
+const knurl = Array.from({ length: 66 }, (_, i) => {
+  const a = (i / 66) * TAU,
+    c = Math.cos(a),
+    s = Math.sin(a);
+  return `M${(c * 164).toFixed(1)} ${(s * 164).toFixed(1)}L${(c * 184).toFixed(1)} ${(s * 184).toFixed(1)}`;
+}).join('');
+const rays = Array.from({ length: 14 }, (_, i) => {
+  const a = (i / 14) * TAU,
+    c = Math.cos(a),
+    s = Math.sin(a);
+  return `M${(c * 160).toFixed(1)} ${(s * 160).toFixed(1)}L${(c * 194).toFixed(1)} ${(s * 194).toFixed(1)}`;
+});
+// the eleven blades as they look half open; the script redraws them as the ring turns
+const blades = Array.from({ length: 11 }, (_, i) => {
+  const A = 72,
+    R = 150,
+    p = (k: number) => {
+      const a = (k / 11) * TAU + 0.45;
+      return [Math.cos(a) * A, Math.sin(a) * A];
+    };
+  const [x, y] = p(i),
+    [u, v] = p(i + 1),
+    l = Math.hypot(u - x, v - y),
+    dx = (u - x) / l,
+    dy = (v - y) / l,
+    b = x * dx + y * dy,
+    t = -b + Math.sqrt(b * b - A * A + R * R);
+  return `M${x.toFixed(1)} ${y.toFixed(1)}L${(x + dx * t).toFixed(1)} ${(y + dy * t).toFixed(1)}`;
+});
+---
+
+<Base
+  page="help"
+  tone="light"
+  title="Help with ØYE 1"
+  description="Ask in one word. The whole manual in three steps you can do on the page, and how to look after a camera that is only a lens."
+>
+  <main id="main">
+    <section class="ask" id="ask" aria-labelledby="askH">
+      <form class="ask-f" id="askF" role="search" autocomplete="off">
+        <h1 id="askH">
+          <label for="q">Ask</label>
+        </h1>
+        <div class="ask-i">
+          <input
+            id="q"
+            name="q"
+            type="text"
+            inputmode="search"
+            enterkeyhint="search"
+            maxlength="40"
+            spellcheck="false"
+            autocapitalize="off"
+            aria-describedby="askN"
+          />
+          <i class="caret" id="caret" aria-hidden="true"></i>
+          <button class="ask-x" id="askX" type="button" hidden data-lock>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M5 5l14 14M19 5L5 19" />
+            </svg>
+            <span class="vh">Clear</span>
+          </button>
+        </div>
+      </form>
+      <p class="ask-n lead">
+        <span id="askN" role="status">
+          {total} answers.
+        </span>{' '}
+        <span id="hints">
+          Try{' '}
+          {HINTS.map((h, i) => (
+            <Fragment>
+              {i ? (i === HINTS.length - 1 ? ' or ' : ', ') : ''}
+              <button type="button" data-hint={h}>
+                {h}
+              </button>
+            </Fragment>
+          ))}
+          .
+        </span>
+      </p>
+    </section>
+
+    <section class="qa sheet" id="qa" aria-label="Questions and answers">
+      {HELP.map(g => (
+        <div class="qa-g">
+          <h2 class="qa-h">{g.name}</h2>
+          <ul>
+            {g.items.map((q: any) => (
+              <li id={q.id} data-k={q.k}>
+                <details>
+                  <summary>
+                    <span>{q.q}</span>
+                    <svg viewBox="0 0 32 32" aria-hidden="true">
+                      <circle cx="16" cy="16" r="11" />
+                    </svg>
+                  </summary>
+                  <div class="a">
+                    <div>
+                      <p>{q.a}</p>
+                      {q.to && (
+                        <p>
+                          <a href={q.to[0]}>{q.to[1]}</a>
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </details>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </section>
+
+    <section class="man sheet" id="manual" data-tone="dark" aria-labelledby="manH">
+      <div class="man-t">
+        <h2 id="manH">The whole manual</h2>
+        <p class="lead" id="manP" aria-live="polite">
+          Three steps. Do them right&nbsp;here.
+        </p>
+      </div>
+      <ol class="man-l">
+        <li data-step="look">
+          <button type="button" id="mLook" aria-label="Look through it" data-lock>
+            <svg viewBox="-200 -200 400 400" aria-hidden="true">
+              <g id="lid">
+                <path class="s" d="M-184 0C-122 -118 122 -118 184 0C122 118 -122 118 -184 0Z" />
+                <g id="ball">
+                  <circle class="s i" r="78" />
+                  <path
+                    class="s i thin"
+                    d={Array.from({ length: 22 }, (_, i) => {
+                      const a = (i / 22) * TAU,
+                        c = Math.cos(a),
+                        s = Math.sin(a);
+                      return `M${(c * 46).toFixed(1)} ${(s * 46).toFixed(1)}L${(c * 66).toFixed(1)} ${(s * 66).toFixed(1)}`;
+                    }).join('')}
+                  />
+                  <circle class="p" r="34" />
+                  <circle class="g" cx="-14" cy="-16" r="9" />
+                </g>
+              </g>
+            </svg>
+          </button>
+          <h3>
+            <svg class="tk" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M5 22L15 33L36 6" />
+            </svg>
+            Look through it
+          </h3>
+          <p>At the thing itself. There is nothing else in there to look&nbsp;at.</p>
+        </li>
+        <li data-step="turn">
+          <div
+            class="turn"
+            id="mTurn"
+            role="slider"
+            tabindex="0"
+            aria-label="Aperture ring"
+            aria-valuemin="0"
+            aria-valuemax="9"
+            aria-valuenow="4"
+            aria-valuetext="f/4"
+            data-lenis-prevent
+            data-lock
+          >
+            <svg viewBox="-200 -200 400 400" aria-hidden="true">
+              <g id="ringG">
+                <circle class="s" r="164" />
+                <circle class="s" r="184" />
+                <path class="s thin" d={knurl} />
+                <path class="dot" d="M0 -150L-9 -134H9Z" />
+              </g>
+              <g id="bladesG">
+                {blades.map(d => (
+                  <path class="s i" d={d} />
+                ))}
+              </g>
+            </svg>
+          </div>
+          <h3>
+            <svg class="tk" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M5 22L15 33L36 6" />
+            </svg>
+            Turn the ring
+          </h3>
+          <p>One way lets in more light. The other way keeps more of it&nbsp;sharp.</p>
+        </li>
+        <li data-step="press">
+          <button type="button" id="mPress" aria-label="Press the button" data-lock>
+            <svg viewBox="-200 -200 400 400" aria-hidden="true">
+              <g id="rays">
+                {rays.map(d => (
+                  <path class="s" d={d} />
+                ))}
+              </g>
+              <circle class="s" r="136" />
+              <circle class="cap" id="mCap" r="108" />
+            </svg>
+          </button>
+          <h3>
+            <svg class="tk" viewBox="0 0 40 40" aria-hidden="true">
+              <path d="M5 22L15 33L36 6" />
+            </svg>
+            Press
+          </h3>
+          <p>Once is&nbsp;enough.</p>
+        </li>
+      </ol>
+    </section>
+
+    <section class="care sheet" aria-labelledby="careH">
+      <h2 id="careH" class="lead">
+        Looking after&nbsp;it
+      </h2>
+      <ul class="rows" data-focus id="care">
+        {CARE.map(([k, v, n]) => (
+          <li data-row>
+            <span class="k">{k}</span>
+            <span class="v">{v}</span>
+            <span class="n">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+    <Next page="help" />
+    <Foot />
+  </main>
+  <script>
+    import '../scripts/help.js';
+  </script>
+</Base>

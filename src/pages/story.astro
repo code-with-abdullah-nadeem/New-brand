@@ -1,0 +1,125 @@
+---
+import Base from '../layouts/Base.astro';
+import Next from '../components/Next.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/story.css';
+import { ERAS, LEFT_OUT } from '../data/history.js';
+---
+
+<Base
+  page="story"
+  title="The story of ØYE"
+  description="One word in two languages, a short history of looking from a dark room in Cairo to the phone in your hand, and everything we left out."
+>
+  <main id="main">
+    <section class="name" id="name" data-tone="dark">
+      <div class="name-s">
+        <h1 class="vh">Øye is Norwegian for eye. Oye is Punjabi for hey, you.</h1>
+        <div class="half half-a" aria-hidden="true">
+          <b>ØYE</b>
+          <p>
+            Norwegian.
+            <br />
+            The thing you look&nbsp;with.
+          </p>
+        </div>
+        <div class="half half-b" id="halfB" aria-hidden="true">
+          <b>OYE</b>
+          <p>
+            Punjabi.
+            <br />
+            Hey, you. Look over&nbsp;here.
+          </p>
+        </div>
+        <i class="split" id="split" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <section class="hist" id="hist" data-tone="dark" aria-labelledby="histH">
+      <div class="hist-s">
+        <h2 id="histH" class="vh">
+          A short history of looking
+        </h2>
+        <div class="odo" id="odo" aria-hidden="true">
+          {[0, 1, 2, 3].map(() => (
+            <span>
+              <i>
+                {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => (
+                  <b>{n}</b>
+                ))}
+              </i>
+            </span>
+          ))}
+        </div>
+        <ol class="eras" id="eras">
+          {ERAS.map(e => (
+            <li class="era">
+              <div class="era-t">
+                <h3>
+                  <span class="era-y">{e.year}</span> {e.name}
+                </h3>
+                <p>{e.text}</p>
+              </div>
+              <svg viewBox="0 0 1000 560" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+                {e.art.map((a: any) => (
+                  <path
+                    d={a.d}
+                    class:list={['ln', a.c, a.f && 'fill', a.p && 'pix', a.dash && 'dash']}
+                    id={a.id}
+                    stroke-width={a.w ?? 7}
+                    data-k={a.k}
+                  />
+                ))}
+              </svg>
+            </li>
+          ))}
+        </ol>
+        <i class="ground" id="ground" aria-hidden="true"></i>
+        <svg class="mark" id="markBig" viewBox="-60 -60 120 120" aria-hidden="true">
+          <path id="mRing" d="M0 -30A30 30 0 1 1 -.01 -30A30 30 0 0 1 3 -29.85" />
+          <path id="mBar" d="M-36 36 36 -36" />
+        </svg>
+      </div>
+    </section>
+
+    <section class="cutout sheet" id="cutout" data-tone="light" aria-labelledby="cutH">
+      <h2 id="cutH" class="lead">
+        So we made a list, and started crossing things&nbsp;out.
+      </h2>
+      <ul>
+        {LEFT_OUT.map((t, i) => (
+          <li>
+            <s>{t}</s>
+            <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+              <path
+                d={
+                  [
+                    'M4 34C70 20 128 46 196 28S330 20 396 32',
+                    'M4 26C90 40 150 18 230 34S350 38 396 24',
+                    'M4 36C60 28 160 24 220 30S340 42 396 26',
+                  ][i % 3]
+                }
+              />
+            </svg>
+          </li>
+        ))}
+        <li class="keep">
+          <span>The light</span>
+          <svg viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M60 22C180 -2 372 6 388 54S250 122 130 112S-8 78 14 44S150 2 300 14" />
+          </svg>
+        </li>
+      </ul>
+    </section>
+    <section class="end-say sheet" data-tone="light">
+      <h2>
+        <span data-pull>What is left</span> <span data-pull>is a camera</span> <span data-pull>that makes you look.</span>
+      </h2>
+    </section>
+    <Next page="story" />
+    <Foot />
+  </main>
+  <script>
+    import '../scripts/story.js';
+  </script>
+</Base>

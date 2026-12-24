@@ -1,0 +1,68 @@
+---
+import Base from '../layouts/Base.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/plain.css';
+---
+
+<Base
+  page="terms"
+  tone="light"
+  title="Terms, ØYE"
+  description="ØYE is an imaginary brand. You cannot buy one, and nobody can charge you for it."
+>
+  <main id="main" class="plain light">
+    <h1>None of this is&nbsp;real.</h1>
+    <p class="big">
+      ØYE, ØYE 1, the specifications, the prices and the number on your print are made up. If they resemble a real company, that
+      is an&nbsp;accident.
+    </p>
+    <div class="two">
+      <section>
+        <h2>Buying one</h2>
+        <p>
+          You cannot. A reservation here is a picture you can keep. It is not an order, nothing is charged, and nobody owes
+          anybody anything.
+        </p>
+      </section>
+      <section>
+        <h2>The pictures</h2>
+        <p>
+          All twelve photos and the camera were built and rendered in code for this site. The print you make on the reserve page
+          is yours to share.
+        </p>
+      </section>
+      <section>
+        <h2>The history</h2>
+        <p>
+          The people, dates and cameras on the story page are real, up to the last one. They are there because they matter, not
+          because they have anything to do with&nbsp;us.
+        </p>
+      </section>
+      <section>
+        <h2>Built with</h2>
+        <p>
+          <a href="https://gsap.com" rel="noopener noreferrer">
+            GSAP
+          </a>
+          ,{' '}
+          <a href="https://threejs.org" rel="noopener noreferrer">
+            Three.js
+          </a>
+          ,{' '}
+          <a href="https://lenis.dev" rel="noopener noreferrer">
+            Lenis
+          </a>{' '}
+          and{' '}
+          <a href="https://astro.build" rel="noopener noreferrer">
+            Astro
+          </a>
+          . The typeface is Bebas Neue by Ryoichi Tsunekawa, under the Open Font&nbsp;License.
+        </p>
+      </section>
+    </div>
+  </main>
+  <Foot />
+  <script>
+    import '../scripts/plain.js';
+  </script>
+</Base>

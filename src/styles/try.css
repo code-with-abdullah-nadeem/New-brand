@@ -1,0 +1,217 @@
+@import './view.css';
+.try {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  min-height: 440px;
+  overflow: hidden;
+  overflow: clip;
+  background: #000;
+  color: #fff;
+  text-shadow: 0 0 18px rgba(0, 0, 0, 0.55);
+}
+.try #gl {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.try .btn {
+  text-shadow: none;
+}
+.try::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 46%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.62));
+  pointer-events: none;
+}
+.try > .try-i,
+.try > .try-b,
+.try > .shoot,
+.try > .dial,
+.try > .try-s {
+  z-index: 2;
+}
+.marks {
+  position: absolute;
+  inset: 84px var(--gut) 128px;
+  pointer-events: none;
+  opacity: 0.8;
+}
+.marks i {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 0 solid #fff;
+}
+.marks i:nth-child(1) {
+  left: 0;
+  top: 0;
+  border-width: 2px 0 0 2px;
+}
+.marks i:nth-child(2) {
+  right: 0;
+  top: 0;
+  border-width: 2px 2px 0 0;
+}
+.marks i:nth-child(3) {
+  right: 0;
+  bottom: 0;
+  border-width: 0 2px 2px 0;
+}
+.marks i:nth-child(4) {
+  left: 0;
+  bottom: 0;
+  border-width: 0 0 2px 2px;
+}
+.try-i {
+  position: absolute;
+  left: calc(var(--gut) + 16px);
+  bottom: 142px;
+  pointer-events: none;
+}
+.try-n {
+  font-size: 24px;
+  line-height: 1;
+}
+.try-n b {
+  display: block;
+  font-size: clamp(84px, 24vw, 150px);
+  line-height: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.try-w {
+  margin-top: 4px;
+  color: #e6ebe9;
+}
+.try-s {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 46%;
+  text-align: center;
+  font-size: clamp(44px, 6vw, 96px);
+  line-height: 0.92;
+  padding: 0 var(--gut);
+  pointer-events: none;
+  opacity: 0;
+  text-wrap: balance;
+}
+.try-b {
+  position: absolute;
+  left: var(--gut);
+  bottom: 64px;
+  display: flex;
+  gap: 8px;
+}
+.try-b .btn {
+  background: rgba(0, 0, 0, 0.42);
+  min-height: 52px;
+  border-radius: 16px;
+}
+.try-b .btn[hidden] {
+  display: none;
+}
+.try .shoot {
+  position: absolute;
+  right: var(--gut);
+  bottom: 60px;
+  width: 104px;
+  height: 104px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.42);
+  box-shadow: inset 0 0 0 2px #fff;
+  display: grid;
+  place-items: center;
+}
+.try .shoot i {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--iris);
+  box-shadow:
+    0 10px 18px -8px rgba(0, 0, 0, 0.6),
+    inset 0 3px 3px rgba(255, 255, 255, 0.6),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.18);
+}
+@media (max-width: 899px) {
+  .try-b .wide {
+    display: none;
+  }
+}
+@media (min-width: 900px) {
+  .marks {
+    inset: 92px 40px 40px;
+  }
+  .try-i {
+    left: 64px;
+    bottom: 124px;
+  }
+  .try-b {
+    left: 64px;
+    bottom: 60px;
+  }
+  .try .shoot {
+    right: 64px;
+    bottom: 60px;
+    width: 132px;
+    height: 132px;
+  }
+  .try .shoot i {
+    width: 104px;
+    height: 104px;
+  }
+  .try .dial {
+    bottom: 60px;
+  }
+}
+@media (max-height: 500px) {
+  .marks {
+    inset: 70px 24px 20px;
+  }
+  .try-i {
+    bottom: 92px;
+  }
+  .try-n b {
+    font-size: 64px;
+  }
+  .try-b {
+    bottom: 28px;
+  }
+  .try .shoot {
+    bottom: 28px;
+    width: 88px;
+    height: 88px;
+  }
+  .try .shoot i {
+    width: 66px;
+    height: 66px;
+  }
+}
+.calm-t {
+  display: none;
+}
+html.calm .try {
+  height: auto;
+  padding: 96px var(--gut) 96px;
+  display: grid;
+  gap: 24px;
+  text-shadow: none;
+}
+html.calm .try > *:not(.fb):not(.calm-t):not(.vh) {
+  display: none;
+}
+html.calm .try .fb {
+  width: 100%;
+  height: 60vh;
+  object-fit: cover;
+  border-radius: 12px;
+}
+html.calm .calm-t {
+  display: grid;
+  gap: 16px;
+  max-width: 760px;
+}

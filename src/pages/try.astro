@@ -1,0 +1,70 @@
+---
+import Base from '../layouts/Base.astro';
+import Dial from '../components/Dial.astro';
+import Pic from '../components/Pic.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/try.css';
+---
+
+<Base
+  page="try"
+  title="Try it, ØYE 1"
+  description="Look through ØYE 1 in your browser. Focus where you look, turn the ring, press once. You see the photo tomorrow at seven, like everybody else."
+>
+  <main id="main" class="try">
+    <canvas id="gl" aria-hidden="true"></canvas>
+    <h1 class="vh">Look through ØYE 1</h1>
+    <Pic class="fb" name="breakfast" eager alt="Breakfast by a window, seen through the eyepiece" />
+    <button class="aim" id="aim" type="button" aria-label="Focus here. Arrow keys look around, space takes the picture."></button>
+    <div class="marks" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="af" id="af" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="try-i">
+      <p class="try-n" id="left" aria-live="polite">
+        <b>36</b> left today
+      </p>
+      <p class="try-w" id="where">
+        Kitchen, 07:42
+      </p>
+    </div>
+    <p class="try-s" id="say" role="status"></p>
+    <div class="try-b">
+      <button class="btn btn-line" id="else" type="button" aria-label="Look elsewhere" data-lock>
+        <span>
+          <span class="wide">Look </span>elsewhere
+        </span>
+      </button>
+      <a class="btn btn-line" id="mine" href="/photos#roll" data-lock hidden>
+        <span>Your roll</span>
+      </a>
+    </div>
+    <button class="shoot" id="shoot" type="button" aria-label="Take the picture" data-lock>
+      <i></i>
+    </button>
+    <Dial />
+    <div class="calm-t">
+      <h2>This part needs to move.</h2>
+      <p class="lead">
+        Here you would look through the camera, focus on the orange, and press the button. You would see the photo tomorrow at
+        seven.
+      </p>
+      <p>
+        <a class="btn" href="/photos">
+          <span>See the photos instead</span>
+        </a>
+      </p>
+    </div>
+  </main>
+  <script>
+    import '../scripts/try.js';
+  </script>
+</Base>

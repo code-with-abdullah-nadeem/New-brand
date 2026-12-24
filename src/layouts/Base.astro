@@ -1,0 +1,89 @@
+---
+import '../styles/base.css';
+import font from '@fontsource/bebas-neue/files/bebas-neue-latin-400-normal.woff2?url';
+import bootUrl from '../scripts/boot.js?url';
+import Bar from '../components/Bar.astro';
+interface Props {
+  title: string;
+  description: string;
+  page: string;
+  tone?: 'dark' | 'light';
+  cover?: 'words' | 'line';
+  noindex?: boolean;
+}
+const { title, description, page, tone = 'dark', cover = 'line', noindex = false } = Astro.props;
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
+const url = new URL(path, Astro.site).href;
+const og = new URL('/og.jpg', Astro.site).href;
+const about = {
+  '@context': 'https://schema.org',
+  '@type': page === 'home' ? 'WebSite' : 'WebPage',
+  name: title,
+  url,
+  description,
+  creativeWorkStatus: 'Fictional brand',
+};
+---
+
+<!doctype html>
+<html lang="en" class="calm" data-tone={tone} data-page={page}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <meta name="theme-color" content="#000000" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="ØYE" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A blue green eye with a golden ring, and the words No body. No screen. All eye." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href={font} as="font" type="font/woff2" crossorigin />
+    <script is:inline src={bootUrl}></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(about).replace(/</g, '\\u003c')} />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <div class="cover" id="cover" role="status" aria-label="Loading">
+      {cover === 'words' && (
+        <>
+          <p class="cover-l">
+            <b>Øye</b>
+            <span>Norwegian for eye</span>
+          </p>
+          <p class="cover-r">
+            <b>Oye</b>
+            <span>Punjabi for hey, you</span>
+          </p>
+        </>
+      )}
+      <i class="cover-line" id="coverLine"></i>
+    </div>
+    <Bar page={page} />
+    <slot />
+    <div class="ret" id="ret" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+      <i></i>
+    </div>
+    <div class="flash" id="flash" aria-hidden="true"></div>
+    <div class="calm-bar" id="calmBar" role="status" hidden>
+      <p id="calmT"></p>
+      <button class="btn btn-sm btn-ink" id="calmGo" type="button">
+        <span></span>
+      </button>
+    </div>
+  </body>
+</html>

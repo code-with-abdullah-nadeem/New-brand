@@ -1,0 +1,17 @@
+---
+import { PAGES } from '../data/site.js';
+---
+
+<footer class="foot">
+  <nav aria-label="Footer">
+    <a href="/">Home</a>
+    {PAGES.map(p => (
+      <a href={p.href}>{p.label}</a>
+    ))}
+  </nav>
+  <p>ØYE is an imaginary brand. Nothing here is for&nbsp;sale.</p>
+  <nav aria-label="Legal">
+    <a href="/privacy">Privacy</a>
+    <a href="/terms">Terms</a>
+  </nav>
+</footer>

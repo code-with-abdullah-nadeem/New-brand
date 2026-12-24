@@ -1,0 +1,65 @@
+---
+import Base from '../layouts/Base.astro';
+import Pic from '../components/Pic.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/lost.css';
+import { PHOTOS } from '../data/photos.js';
+const TAU = Math.PI * 2;
+const grip = Array.from({ length: 90 }, (_, i) => {
+  const a = (i / 90) * TAU,
+    c = Math.cos(a),
+    s = Math.sin(a);
+  return `M${(c * 95.5).toFixed(2)} ${(s * 95.5).toFixed(2)}L${(c * 99.5).toFixed(2)} ${(s * 99.5).toFixed(2)}`;
+}).join('');
+---
+
+<Base page="lost" title="You left the lens cap on" description="There is nothing at this address." noindex>
+  <main id="main" class="lost">
+    <div class="lost-e">
+      <div class="lost-v" id="view">
+        <Pic name="sea" eager alt={PHOTOS.find(p => p.id === 'sea')!.alt} />
+      </div>
+      <button class="lost-c" id="lid" type="button" aria-label="Take the lens cap off" data-lock>
+        <svg viewBox="-100 -100 200 200" aria-hidden="true">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#3a4244" />
+              <stop offset=".45" stop-color="#16191a" />
+              <stop offset="1" stop-color="#262c2d" />
+            </linearGradient>
+            <linearGradient id="g2" x1="1" y1="1" x2="0" y2="0">
+              <stop offset="0" stop-color="#30383a" />
+              <stop offset=".6" stop-color="#141718" />
+              <stop offset="1" stop-color="#1f2425" />
+            </linearGradient>
+          </defs>
+          <circle r="100" fill="url(#g2)" />
+          <path d={grip} stroke="#050606" stroke-width="2.4" />
+          <circle r="91" fill="url(#g1)" />
+          <circle r="80" fill="url(#g2)" />
+          <g fill="#0c0e0e">
+            <rect x="-70" y="-26" width="18" height="52" rx="6" />
+            <rect x="52" y="-26" width="18" height="52" rx="6" />
+          </g>
+          <g fill="none" stroke="#cfd8d6" stroke-width="7.4">
+            <circle r="21" />
+            <path d="M-25 25 25 -25" />
+          </g>
+        </svg>
+      </button>
+    </div>
+    <div class="lost-t">
+      <h1 id="lostH">You left the lens cap&nbsp;on.</h1>
+      <p class="lead" id="lostP" aria-live="polite">
+        There is nothing at this address. Take the cap off, or go&nbsp;home.
+      </p>
+      <a class="btn" href="/" data-lock>
+        <span>Go home</span>
+      </a>
+    </div>
+  </main>
+  <Foot />
+  <script>
+    import '../scripts/lost.js';
+  </script>
+</Base>

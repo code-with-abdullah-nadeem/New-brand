@@ -1,0 +1,74 @@
+---
+import Base from '../layouts/Base.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/plain.css';
+const KEPT = [
+  ['oye-eye', 'Eye colour', 'The one you tapped last.'],
+  ['oye-finish', 'Finish', 'Soot, Salt or Fjord.'],
+  ['oye-name', 'Your name', 'What you engraved, so it is still there tomorrow.'],
+  [
+    'oye-roll',
+    'Your roll',
+    'Where you looked and when you pressed. Numbers, not pictures. It holds 180 frames, then the oldest ones go.',
+  ],
+  ['oye-marks', 'Circled frames', 'The photos you liked best.'],
+  ['oye-mm', 'Your screen', 'How many pixels make a millimetre, from the ruler on the camera page.'],
+  ['oye-sound', 'Sound', 'On or off.'],
+  ['oye-motion', 'Motion', 'That you asked for the moving version.'],
+];
+---
+
+<Base
+  page="privacy"
+  title="Privacy, ØYE"
+  description="No account, no cookies, no tracking. A few settings stay in your own browser. This is the whole list, with a button to wipe it."
+>
+  <main id="main" class="plain dark">
+    <h1 id="pH">We know nothing about&nbsp;you.</h1>
+    <p class="big">
+      No account, no cookies, no tracking, and no form that sends anything. A few things stay in your own browser so that the site
+      can remember them for you. This is the whole&nbsp;list.
+    </p>
+    <ul class="rows kept" id="kept">
+      {KEPT.map(([key, k, n]) => (
+        <li data-row data-key={key}>
+          <span class="k">{k}</span>
+          <span class="v"></span>
+          <span class="n">{n}</span>
+        </li>
+      ))}
+    </ul>
+    <div class="wipe">
+      <button class="btn" id="wipe" type="button" data-lock>
+        <span>Forget everything</span>
+      </button>
+      <p id="wipeP" role="status">
+        It takes effect at once, and only on this&nbsp;device.
+      </p>
+    </div>
+    <div class="two">
+      <section>
+        <h2>Who else sees you</h2>
+        <p>
+          The site is hosted by Vercel. Like every host, its servers see the address your request came from and the page you asked
+          for, and keep a log of that for a while. We do not add anything to it.{' '}
+          <a href="https://vercel.com/legal/privacy-policy" rel="noopener noreferrer">
+            Vercel explains it here
+          </a>
+          .
+        </p>
+      </section>
+      <section>
+        <h2>Who does not</h2>
+        <p>
+          Everybody else. The typeface, the pictures and the code all come from this address, so no other company is told that you
+          were&nbsp;here.
+        </p>
+      </section>
+    </div>
+  </main>
+  <Foot />
+  <script>
+    import '../scripts/privacy.js';
+  </script>
+</Base>

@@ -1,0 +1,12 @@
+---
+// Every page ends by opening an eye on the next one.
+import Lid from './Lid.astro';
+import { next } from '../data/site.js';
+const { page } = Astro.props;
+const n = next(`/${page}`);
+---
+
+<section class="next" data-next>
+  <p class="next-l">{n.line}</p>
+  <Lid class="lid-xl" href={n.href} label={n.label} img={n.img} data-lock />
+</section>

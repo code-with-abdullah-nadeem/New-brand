@@ -1,0 +1,78 @@
+.plain {
+  padding: 128px var(--gut) 96px;
+  display: grid;
+  gap: 40px;
+  min-height: 80svh;
+  align-content: start;
+}
+.plain.dark {
+  background: #000;
+  color: #fff;
+}
+.plain.light {
+  background: #fff;
+  color: #000;
+}
+.plain h1 {
+  font-size: clamp(84px, 15vw, 300px);
+  line-height: 0.84;
+  margin-left: -0.02em;
+}
+.plain .big {
+  font-size: clamp(28px, 2.9vw, 44px);
+  line-height: 1.1;
+  max-width: 34em;
+}
+.plain section h2 {
+  font-size: clamp(44px, 4.4vw, 72px);
+  line-height: 0.92;
+  margin-bottom: 10px;
+}
+.plain section p {
+  font-size: var(--l);
+  line-height: 1.22;
+  max-width: 40ch;
+}
+.plain a:not(.btn) {
+  border-bottom: 2px solid currentColor;
+}
+.two {
+  display: grid;
+  gap: 48px 64px;
+  margin-top: 32px;
+}
+@media (min-width: 900px) {
+  .plain {
+    gap: 56px;
+    padding-top: 168px;
+  }
+  .two {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 64px;
+  }
+}
+.kept .v {
+  font-size: clamp(36px, 4vw, 64px);
+  color: #6f7b78;
+}
+.kept .on .v {
+  color: var(--iris);
+}
+.wipe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  align-items: center;
+}
+.wipe .btn {
+  min-height: 60px;
+  font-size: 28px;
+  padding-inline: 24px;
+}
+.wipe p {
+  font-size: var(--l);
+  line-height: 1.15;
+}
+html.calm .wipe .btn {
+  transition: none;
+}

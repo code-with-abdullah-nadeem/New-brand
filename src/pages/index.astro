@@ -1,0 +1,328 @@
+---
+import Base from '../layouts/Base.astro';
+import Dial from '../components/Dial.astro';
+import Lid from '../components/Lid.astro';
+import Pic from '../components/Pic.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/home.css';
+import { PAGES } from '../data/site.js';
+import { PHOTOS } from '../data/photos.js';
+const shot = (id: string) => PHOTOS.find(p => p.id === id)!;
+const balloon = shot('balloon'),
+  rain = shot('rain'),
+  stairs = shot('stairs');
+---
+
+<Base
+  page="home"
+  cover="words"
+  title="ØYE 1, a camera that is only a lens"
+  description="No body, no screen, all eye. Look through it, press once, and see the photo at breakfast tomorrow."
+>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <Dial />
+
+  <main id="main">
+    <section id="look" class="scene s-look" data-tone="dark">
+      <div class="stage">
+        <Pic class="fb" name="fb_eye" eager alt="Close view of a blue green iris with a golden ring around the pupil" />
+        <button class="eye-hit" id="eyeHit" type="button" aria-label="Tap the eye to change its colour"></button>
+        <h1 class="look-h" id="lookH">
+          <span class="ln l1">No body.</span> <span class="ln l2">No screen.</span> <span class="ln l3">All eye.</span>
+        </h1>
+        <div class="look-sub" id="lookSub">
+          <p>
+            ØYE 1 is a camera that is only a lens. Look&nbsp;through it, press once, and see the photo at&nbsp;breakfast tomorrow.
+          </p>
+          <a class="btn" href="/try" data-lock>
+            <span>Look through it</span>
+          </a>
+        </div>
+        <p class="look-hint" id="lookHint">
+          Scroll to let the light in
+        </p>
+        <div class="cap" data-cap="look" data-in=".45" data-out=".68">
+          <h2>It is a lens. That&nbsp;is the whole camera.</h2>
+          <p>214 grams, one button, no menu. The part that sees is the only part we kept.</p>
+        </div>
+        <div class="cap" data-cap="look" data-in=".73" data-out=".93">
+          <h2>Put it to your&nbsp;eye.</h2>
+          <p>You look straight through the glass at the real world, at its real size. Press when it is worth keeping.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="why" class="why" data-tone="dark">
+      <p class="why-t" id="whyT">
+        Most cameras make you look at a{' '}
+        <span class="pill p-screen" data-w="1.7">
+          <span class="scr">
+            <i></i>
+            <i></i>
+            <i></i>
+            <b>12:04</b>
+            <em></em>
+          </span>
+        </span>{' '}
+        screen. You miss the sunset{' '}
+        <span class="pill" data-w="2.1">
+          <Pic name="sea" />
+        </span>{' '}
+        while you check the photo of the sunset. So we took the screen away. What is left is the{' '}
+        <span class="pill" data-w="2.4">
+          <Pic name="pool" />
+        </span>{' '}
+        view.
+      </p>
+    </section>
+
+    <section id="inside" class="scene s-inside" data-tone="dark">
+      <div class="stage">
+        <Pic
+          class="fb"
+          name="fb_open"
+          alt="The lens taken apart: front ring, glass, iris, focus ring, half mirror, battery and shell in a row"
+        />
+        <h2 class="apart" id="apart" aria-label="Take it apart">
+          <span>Take it</span> <span>apart</span>
+        </h2>
+        <div class="cap" data-cap="inside" data-in=".185" data-out=".315">
+          <h3>Light goes in the&nbsp;front.</h3>
+          <p>The opening is 34 mm wide. It takes in 23 times the light your own pupil can at its&nbsp;widest.</p>
+        </div>
+        <div class="cap" data-cap="inside" data-in=".345" data-out=".472">
+          <h3>Eleven blades make a&nbsp;pupil.</h3>
+          <p>They close in the sun and open in the dark, exactly like the eye you just fell&nbsp;through.</p>
+          <p class="fnum" id="fnum" aria-hidden="true">
+            f/22
+          </p>
+        </div>
+        <div class="cap" data-cap="inside" data-in=".525" data-out=".635">
+          <h3>A third for the photo. The rest is&nbsp;yours.</h3>
+          <p>A half mirror splits the light. One part goes up to the sensor. Two parts carry on to your eye, live.</p>
+        </div>
+        <div class="cap" data-cap="inside" data-in=".655" data-out=".765">
+          <h3>No screen to&nbsp;feed.</h3>
+          <p>Screens drain batteries. This one is bent around the light and lasts 11 days.</p>
+        </div>
+        <div class="cap" data-cap="inside" data-in=".785" data-out=".885">
+          <h3>And the world lands upside&nbsp;down.</h3>
+          <p>Every lens flips what it sees. So does the one in your&nbsp;eye.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="flip" class="scene s-flip" data-tone="dark">
+      <div class="stage">
+        <Pic class="fb" name="breakfast" alt={shot('breakfast').alt} />
+        <div class="flip-rot" id="flipRot">
+          <h2>
+            <span>Everything you have ever seen landed in your eye upside&nbsp;down.</span>
+          </h2>
+        </div>
+        <div class="cap cap-ph" data-cap="flip" data-in=".40" data-out=".52">
+          <h3>Your brain turns it back. So do&nbsp;we.</h3>
+          <p>Breakfast, taken through ØYE 1 at&nbsp;07:42.</p>
+        </div>
+        <div class="cap cap-ph" data-cap="flip" data-in=".56" data-out=".74">
+          <h3>Open it wide and only one thing&nbsp;matters.</h3>
+          <p>At f/0.95 the focus is as thin as a slice of&nbsp;orange.</p>
+        </div>
+        <div class="cap cap-ph cap-turn" data-cap="flip" data-in=".78" data-out="1.2">
+          <h3>Your turn. Tap&nbsp;anything.</h3>
+          <p>The orange, the cup, the mountains. The focus goes where you&nbsp;look.</p>
+        </div>
+        <div class="afhit" id="afHit" role="button" tabindex="-1" aria-label="Tap the photo to move the focus"></div>
+        <div class="af" id="af" aria-hidden="true">
+          <i></i>
+          <i></i>
+          <i></i>
+          <i></i>
+        </div>
+      </div>
+    </section>
+
+    <section id="shutter" class="scene s-shutter shut" data-tone="light">
+      <div class="stage">
+        <div class="track" id="track" aria-label="Faster than a blink" role="img">
+          <svg id="ghosts" aria-hidden="true"></svg>
+          <div class="shut-t" id="shutT" aria-hidden="true">
+            <span class="w">Faster</span> <span class="w">than</span> <span class="w">a</span>{' '}
+            <span class="w">
+              bl
+              <span class="ii">
+                <b>ı</b>
+                <i id="iDot"></i>
+              </span>
+              nk
+            </span>
+          </div>
+          <svg class="ball" id="ball" viewBox="-50 -50 100 100" aria-hidden="true">
+            <g>
+              <circle r="48" />
+              <g class="ball-in">
+                <circle r="22" fill="none" />
+                <path d="M-27 27 27-27" />
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div class="shut-c" id="shutC">
+          <p>A blink takes about a third of a second. The&nbsp;shutter takes 1/32,000.</p>
+          <p>
+            <b id="blinks">10,667</b> photos would fit inside the blink you just&nbsp;did.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="roll" class="scene s-roll" data-tone="light">
+      <div class="stage">
+        <div class="cap cap-roll" data-cap="roll" data-in=".10" data-out=".30">
+          <h2>You see them tomorrow.</h2>
+          <p>
+            No playback, no deleting, no doing it again. All 36 arrive at 7 the next morning, like a roll back from the&nbsp;lab.
+          </p>
+        </div>
+        <div class="cap cap-pic" data-cap="roll" data-in=".39" data-out=".52">
+          <Pic class="fb-p" name="balloon" alt={balloon.alt} />
+          <h3>{balloon.title}</h3>
+          <p>
+            {balloon.place}, {balloon.time}
+          </p>
+        </div>
+        <div class="cap cap-pic" data-cap="roll" data-in=".60" data-out=".71">
+          <Pic class="fb-p" name="rain" alt={rain.alt} />
+          <h3>{rain.title}</h3>
+          <p>
+            {rain.place}, {rain.time}
+          </p>
+        </div>
+        <div class="cap cap-pic" data-cap="roll" data-in=".79" data-out=".90">
+          <Pic class="fb-p" name="stairs" alt={stairs.alt} />
+          <h3>{stairs.title}</h3>
+          <p>
+            {stairs.place}, {stairs.time}
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="finish" class="scene s-finish" data-tone="light">
+      <div class="stage">
+        <Pic class="fb" name="fb_lens" alt="ØYE 1, a short black lens with a knurled ring and a button on top" />
+        <h2 class="vh">Three finishes: Soot, Salt and Fjord</h2>
+        <div class="fin-c" id="finC">
+          <p id="finP">Black anodised aluminium. Disappears in a&nbsp;fist.</p>
+          <div class="sw" role="radiogroup" aria-label="Finish">
+            <button type="button" role="radio" aria-checked="true" data-lock>
+              <i class="c-soot"></i>
+              <span>Soot</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-lock>
+              <i class="c-salt"></i>
+              <span>Salt</span>
+            </button>
+            <button type="button" role="radio" aria-checked="false" data-lock>
+              <i class="c-fjord"></i>
+              <span>Fjord</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="details" class="det" data-tone="light">
+      <h2 class="det-h">Small, on&nbsp;purpose.</h2>
+      <div class="bento">
+        <article class="t t-glass" data-tile>
+          <Pic name="macro" alt="Close view of the front glass with violet and green reflections" />
+          <div class="tx">
+            <h3>Sees by candlelight</h3>
+            <p>At f/0.95 one candle across the table is plenty. No flash, no&nbsp;tripod.</p>
+          </div>
+        </article>
+        <article class="t t-gram" data-tile>
+          <div class="big" id="gram">
+            <span>2</span>
+            <span>1</span>
+            <span>4</span>
+            <em>g</em>
+          </div>
+          <p>About the weight of the phone in your other&nbsp;hand.</p>
+        </article>
+        <article class="t t-btn" data-tile>
+          <button type="button" class="shoot" id="shoot" aria-label="Press the shutter">
+            <i></i>
+          </button>
+          <div class="tx">
+            <h3>One button</h3>
+            <p id="shootP" aria-live="polite">
+              Go on, press it. That is the whole&nbsp;manual.
+            </p>
+          </div>
+        </article>
+        <article class="t t-rain" data-tile>
+          <Pic name="rain" alt="Drops of rain on a window with city lights behind" />
+          <div class="tx">
+            <h3>Rain is fine</h3>
+            <p>Rated IP67. Drop it in a puddle, rinse it, carry&nbsp;on.</p>
+          </div>
+        </article>
+        <article class="t t-days" data-tile>
+          <svg viewBox="0 0 200 200" aria-hidden="true">
+            <path class="d0" d="M52 146A66 66 0 1 1 148 146" />
+            <path class="d1" id="dArc" d="M52 146A66 66 0 1 1 148 146" />
+          </svg>
+          <div class="tx">
+            <h3>
+              <span id="days">11</span> days
+            </h3>
+            <p>On one charge. Most of that is spent waiting for you to notice&nbsp;something.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="more" class="more" data-tone="light">
+      <h2 class="vh">Look around</h2>
+      {PAGES.slice(0, 5).map(p => (
+        <div class="more-r">
+          <Lid href={p.href} label={p.label} img={p.img} />
+          <p>{p.line}</p>
+        </div>
+      ))}
+    </section>
+
+    <section id="reserve" class="res" data-tone="light">
+      <h2 class="res-h" id="resH">
+        Now go look at&nbsp;something.
+      </h2>
+      <p class="res-s">
+        You have looked at a screen for <b id="stT">0 seconds</b> and scrolled <b id="stM">0 metres</b>. The first batch ships in
+        March at 612&nbsp;dollars, and nothing is due&nbsp;today.
+      </p>
+      <a class="res-btn" id="resBtn" href="/reserve" data-lock>
+        <span class="rb-f"></span>
+        <span class="rb-t">Reserve yours</span>
+      </a>
+    </section>
+
+    <section id="end" class="scene s-end end" data-tone="dark">
+      <div class="stage">
+        <p class="end-t" id="endT">
+          Good night.
+        </p>
+        <button class="btn end-b" id="wake" type="button" data-lock>
+          <span>Wake it up</span>
+        </button>
+        <div class="end-f">
+          <Foot />
+        </div>
+      </div>
+    </section>
+  </main>
+  <script>
+    import '../scripts/home.js';
+  </script>
+</Base>

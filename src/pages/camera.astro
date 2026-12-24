@@ -1,0 +1,124 @@
+---
+import Base from '../layouts/Base.astro';
+import Dial from '../components/Dial.astro';
+import Pic from '../components/Pic.astro';
+import Next from '../components/Next.astro';
+import Foot from '../components/Foot.astro';
+import '../styles/camera.css';
+import { PARTS, SPECS, BOX } from '../data/camera.js';
+import { LOOK } from '../data/finishes.js';
+---
+
+<Base
+  page="camera"
+  tone="light"
+  title="The camera, ØYE 1"
+  description="Turn ØYE 1 around, open its eleven blades, take it apart, and see it at its real size on your own screen."
+>
+  <main id="main">
+    <section class="bench" id="bench">
+      <canvas id="gl" aria-hidden="true"></canvas>
+      <Pic class="fb" name="fb_lens" eager alt="ØYE 1, a short black lens with a knurled ring and a button on top" />
+      <div class="grab" id="grab" role="img" aria-label="ØYE 1 in three dimensions. Drag to turn it."></div>
+      <svg class="leads" id="leads" aria-hidden="true"></svg>
+      <ul class="parts" id="parts" aria-label="Parts" hidden>
+        {PARTS.map(p => (
+          <li>
+            <button type="button" data-part={p.id} aria-pressed="false" data-lock>
+              {p.name}
+            </button>
+          </li>
+        ))}
+      </ul>
+      <div class="bench-t">
+        <h1>ØYE 1</h1>
+        <p id="benchP" aria-live="polite">
+          {LOOK[0].p}
+        </p>
+      </div>
+      <div class="bench-c">
+        <button class="btn btn-line" id="apart" type="button" aria-pressed="false" data-lock>
+          <span>Take it apart</span>
+        </button>
+        <div class="sw" role="radiogroup" aria-label="Finish">
+          {LOOK.map((l, i) => (
+            <button type="button" role="radio" aria-checked={i === 0 ? 'true' : 'false'} data-lock>
+              <i class={`c-${l.name.toLowerCase()}`}></i>
+              <span>{l.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+      <Dial />
+    </section>
+
+    <section class="say sheet">
+      <h2>
+        <span data-pull>No menu to learn.</span> <span data-pull>One ring, one button,</span> <span data-pull>one eye.</span>
+      </h2>
+    </section>
+
+    <section class="spec sheet" aria-labelledby="specH">
+      <h2 id="specH" class="vh">
+        Specifications
+      </h2>
+      <ul class="rows" data-focus id="specs">
+        {SPECS.map(([k, v, n]) => (
+          <li data-row>
+            <span class="k">{k}</span>
+            <span class="v">{v}</span>
+            <span class="n">{n}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="real sheet" id="real" aria-labelledby="realH">
+      <div class="real-t">
+        <h2 id="realH" data-pull>
+          At its real size
+        </h2>
+        <p class="lead">
+          Hold a bank card against the screen. Move the slider until the outline is the same size. Then the camera next to it is
+          exactly as big as it would be in your&nbsp;hand.
+        </p>
+        <label class="range">
+          <span class="vh">Size of the card on screen</span>
+          <input id="mm" type="range" min="2.4" max="9" step="0.01" value="3.78" />
+        </label>
+        <p class="small mut" id="mmP">
+          A card is 85.6 mm long, everywhere in the&nbsp;world.
+        </p>
+      </div>
+      <div class="real-s" id="realS">
+        <div class="card" aria-hidden="true">
+          <i></i>
+          <i></i>
+        </div>
+        <Pic class="face" name="face" alt="The front of ØYE 1, drawn at 62 mm across" />
+      </div>
+    </section>
+
+    <section class="box sheet" aria-labelledby="boxH">
+      <h2 id="boxH" class="box-h">
+        In the box
+      </h2>
+      <ol class="box-l">
+        {BOX.map(b => (
+          <li data-pull>{b}</li>
+        ))}
+        <li class="no" id="noManual">
+          <s>A manual</s>
+          <svg viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M6 34C70 22 128 44 196 28S330 20 394 32" />
+          </svg>
+        </li>
+      </ol>
+    </section>
+    <Next page="camera" />
+    <Foot />
+  </main>
+  <script>
+    import '../scripts/camera.js';
+  </script>
+</Base>

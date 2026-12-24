@@ -1,0 +1,47 @@
+---
+import Mark from './Mark.astro';
+import Lid from './Lid.astro';
+import { PAGES } from '../data/site.js';
+const { page } = Astro.props;
+const here = (href: string) => (href === `/${page}` ? 'page' : undefined);
+---
+
+<header class="nav" id="nav">
+  <a class="nav-logo" href="/" aria-label="ØYE, home" data-lock>
+    <Mark />
+    <span>ØYE</span>
+  </a>
+  <nav class="nav-links" aria-label="Main">
+    {PAGES.filter(p => p.href !== '/reserve').map(p => (
+      <a href={p.href} aria-current={here(p.href)} data-lock>
+        {p.label}
+      </a>
+    ))}
+  </nav>
+  <button class="nav-sound" id="sound" type="button" aria-pressed="false" data-lock>
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <path d="M5 10v4" />
+        <path d="M9.7 7v10" />
+        <path d="M14.3 9.5v5" />
+        <path d="M19 6v12" />
+      </g>
+    </svg>
+    <span class="vh">Sound</span>
+  </button>
+  <a class="btn btn-sm" href="/reserve" aria-current={here('/reserve')} data-lock>
+    <span>Reserve yours</span>
+  </a>
+  <button class="nav-burger" id="burger" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="vh">Menu</span>
+    <i></i>
+    <i></i>
+  </button>
+</header>
+<div class="menu" id="menu" aria-hidden="true" inert data-lenis-prevent>
+  <nav class="menu-in" aria-label="Menu">
+    {PAGES.map(p => (
+      <Lid href={p.href} label={p.label} img={p.img} aria-current={here(p.href)} />
+    ))}
+  </nav>
+</div>
