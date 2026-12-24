@@ -375,7 +375,13 @@ if (LIVE) {
 export function pull(root = document) {
   if (!LIVE) return;
   for (const el of $$('[data-pull]', root)) {
-    const s = SplitText.create(el, { type: 'words,chars' });
+    // a line inside a heading cannot carry a label of its own, so the heading reads the whole sentence once
+    const host = el.tagName === 'SPAN' ? el.closest('h1,h2,h3') : null;
+    if (host) {
+      if (!host.hasAttribute('aria-label')) host.setAttribute('aria-label', host.textContent.replace(/\s+/g, ' ').trim());
+      el.setAttribute('aria-hidden', 'true');
+    }
+    const s = SplitText.create(el, { type: 'words,chars', aria: host ? 'none' : 'auto' });
     const blur = TOUCH ? 9 : 20;
     if (TEST) continue;
     gsap.fromTo(

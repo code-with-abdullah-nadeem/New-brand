@@ -14,12 +14,14 @@ interface Props {
 const { title, description, page, tone = 'dark', cover = 'line', noindex = false } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/index$/, '/');
 const url = new URL(path, Astro.site).href;
-const og = new URL('/og.jpg', Astro.site).href;
+// Without a public address (a local build) the page does not claim one.
+const known = Astro.site?.hostname !== 'localhost';
+const og = known ? new URL('/og.jpg', Astro.site).href : '/og.jpg';
 const about = {
   '@context': 'https://schema.org',
   '@type': page === 'home' ? 'WebSite' : 'WebPage',
   name: title,
-  url,
+  ...(known && { url }),
   description,
   creativeWorkStatus: 'Fictional brand',
 };
@@ -32,14 +34,14 @@ const about = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={url} />
+    {known && <link rel="canonical" href={url} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#000000" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="ØYE" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={url} />
+    {known && <meta property="og:url" content={url} />}
     <meta property="og:image" content={og} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />

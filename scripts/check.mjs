@@ -82,6 +82,10 @@ for (const p of pages) {
     }
 }
 
+// on a real deployment the pages should know their own address, or search engines get no canonical link
+if (process.env.CI && !read('index.html').includes('rel="canonical"'))
+  console.warn('Note: no public address. Turn on system environment variables in Vercel, or set SITE_URL.');
+
 /* nothing that looks like a key, in the site or in the source */
 const SECRET = [
   /AKIA[0-9A-Z]{16}/,
