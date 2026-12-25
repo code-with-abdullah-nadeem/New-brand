@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { Eye, IRISES } from './eye.js';
-import { Lens, Rays, buildStudio } from './lens.js';
+import { Lens, buildStudio } from './lens.js';
+import { Light } from './light.js';
 import { Photo } from './photo.js';
 import { Blades } from './blades.js';
 import { Sheet } from './sheet.js';
@@ -11,11 +12,28 @@ export const S = {
   bg: { r: 0, g: 0, b: 0 },
   eye: { a: 1, R: 1, x: 0, y: 0, pupil: 0.3, lid: 0, soft: 1, gain: 1, hole: 0, glint: 1 },
   gaze: { x: 0, y: 0 },
-  life: { blink: 1, hip: 0, flash: 0 },
-  lens: { on: 0, x: 0, y: 0, z: 0, rx: 0, ry: 0, rz: 0, k: 0, clear: 0, pass: 0, hold: 0, ap: 0.35, lit: 1, sway: 1, spin: 0 },
+  life: { blink: 1, hip: 0, flash: 0, peek: 0 },
+  lens: {
+    on: 0,
+    x: 0,
+    y: 0,
+    z: 0,
+    rx: 0,
+    ry: 0,
+    rz: 0,
+    k: 0,
+    clear: 0,
+    pass: 0,
+    hold: 0,
+    gap: 0,
+    ap: 0.35,
+    lit: 1,
+    sway: 1,
+    spin: 0,
+  },
   word: { a: 0, x: 0 },
   cam: { d: 17, sx: 0, sy: 0, az: 0, ay: 0, fov: 28, dive: 0 },
-  ray: { p: -0.05, tail: -0.12, g: 1 },
+  ray: { p: -0.05, tail: -0.12, g: 1, sun: 0.8, end: 2 },
   sensor: { a: 0 },
   photo: { a: 0, rot: Math.PI, z: 0, x: 0, y: 0, zoom: 1, focus: 0.3, aper: 0, gain: 1 },
   sheet: { on: 0, x: 0, y: 0, d: 40, tilt: 0, turn: 0, a: 0, b: 0, c: 0, m: 0 },
@@ -52,8 +70,8 @@ export class Stage {
       });
       this.sig = '';
     });
-    this.rays = new Rays();
-    this.lens.root.add(this.rays.mesh);
+    this.light = new Light(lite);
+    this.lens.root.add(this.light.group);
     this.scene.add(this.lens.root);
     // the picture as it lands on the sensor
     const sp = (this.sensorPic = new THREE.Mesh(
@@ -121,7 +139,7 @@ export class Stage {
       H = h * this.dpr;
     this.W = W;
     this.H = H;
-    for (const u of [this.eye.u, this.photo.u, this.blades.u, this.rays.u]) u.uRes.value.set(W, H);
+    for (const u of [this.eye.u, this.photo.u, this.blades.u, this.light.u]) u.uRes.value.set(W, H);
     this.cam.aspect = w / h;
     this.aspect = w / h;
     this.tall = w / h < 0.8 || (w < 900 && h > 500);
@@ -133,7 +151,7 @@ export class Stage {
   warm() {
     const L = this.lens;
     L.explode(1);
-    this.rays.mesh.visible = true;
+    this.light.group.visible = true;
     this.r.compile(this.scene, this.cam);
     for (const m of [this.photo.mesh, this.eye.mesh, this.blades.mesh]) m.visible = true;
     this.r.compile(this.over, this.ortho);
@@ -254,19 +272,14 @@ export class Stage {
           l.ry + (Math.sin(t * 0.43 + 1) * 0.028 + this.ptr.x * 0.12) * sw + l.spin,
           l.rz,
         );
-        L.explode(l.k, l.clear, l.pass, l.hold);
+        L.explode(l.k, l.clear, l.pass, l.hold, l.gap);
         L.aperture(l.ap);
-        const ray = this.rays.u;
-        this.rays.mesh.visible = s.ray.p > 0 && s.ray.g > 0.01;
-        ray.uP.value = s.ray.p;
-        ray.uTail.value = s.ray.tail;
-        ray.uGain.value = s.ray.g;
-        ray.uWidth.value = (this.tall ? 9 : 11) * this.dpr * Math.min(1.4, 30 / s.cam.d);
         this.sensorPic.visible = s.sensor.a > 0.01;
         this.sensorPic.material.uniforms.uA.value = s.sensor.a;
         r.toneMappingExposure = 1.02 * l.lit;
         L.root.updateMatrixWorld(true);
         this.poseCam();
+        this.light.set(s.ray, l, { t, cam: this.cam, lens: L, dpr: this.dpr });
         this.word.place(this.cam, s.cam.d, this.aspect, this.tall, s.word.x, s.word.a);
         r.render(this.scene, this.cam);
       }
@@ -304,7 +317,7 @@ export class Stage {
         0.1,
         e.pupil + s.life.hip + 0.0045 * Math.sin(t * 1.3) + 0.0028 * Math.sin(t * 3.1) - 0.045 * Math.hypot(s.gaze.x, s.gaze.y),
       );
-      u.uLid.value = e.lid * s.life.blink;
+      u.uLid.value = Math.min(1, e.lid + s.life.peek) * s.life.blink;
       u.uSoft.value = e.soft;
       u.uAlpha.value = e.a;
       u.uGain.value = e.gain + s.life.flash;

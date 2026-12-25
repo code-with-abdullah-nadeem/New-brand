@@ -24,37 +24,16 @@ main {
 .more {
   opacity: 0.999;
 } /* .999: keeps Chrome from clipping the fixed canvas behind an opaque layer */
-.s-look {
-  --h: 500;
-}
-.s-inside {
-  --h: 880;
-}
-.s-flip {
-  --h: 540;
-}
-.s-shutter {
-  --h: 480;
-}
-.s-roll {
-  --h: 710;
-}
-.s-finish {
-  --h: 420;
-}
-.s-end {
-  --h: 220;
-}
+/* how tall each scene is follows from PACE in scripts/home.js */
 .scene {
   position: relative;
-  height: calc(var(--h) * 1vh);
-  height: calc(var(--h) * 1svh);
+  height: calc(var(--h, 300) * 1vh);
+  height: calc(var(--h, 300) * 1svh);
 }
-@media (max-width: 899px) {
-  .scene {
-    height: calc(var(--h) * 0.82vh);
-    height: calc(var(--h) * 0.82svh);
-  }
+/* the photo is already there when the fall ends, so its words may come in early */
+html:not(.calm) .s-flip {
+  margin-top: -50vh;
+  margin-top: -50svh;
 }
 .stage {
   position: sticky;
@@ -107,7 +86,7 @@ html.boot .nav {
   top: calc(78px + 0.83em);
 }
 .look-h .l3 {
-  bottom: 196px;
+  bottom: 226px;
 }
 .look-h .ch {
   display: inline-block;
@@ -117,7 +96,7 @@ html.boot .nav {
   position: absolute;
   left: var(--gut);
   right: var(--gut);
-  bottom: 24px;
+  bottom: 56px;
   display: grid;
   gap: 14px;
   justify-items: start;
@@ -126,13 +105,32 @@ html.boot .nav {
   max-width: 38ch;
   color: #e6ebe9;
 }
+.look-b {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 .look-hint {
   position: absolute;
+  left: var(--gut);
   right: var(--gut);
-  bottom: 36px;
+  bottom: 18px;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
   font-size: var(--s);
   line-height: 1.2;
   color: #b4bdbb;
+  white-space: nowrap;
+}
+/* upright, these words stand on the lower edge of the eye */
+@media (max-width: 899px) {
+  .look-sub p {
+    text-shadow:
+      0 0 4px #000,
+      0 0 12px #000,
+      0 0 24px #000;
+  }
 }
 @media (min-width: 900px) {
   .look-h {
@@ -156,12 +154,23 @@ html.boot .nav {
     gap: 20px;
   }
   .look-hint {
+    left: auto;
     bottom: 40px;
+  }
+}
+@media (max-width: 379px) {
+  .look-b .btn {
+    padding: 10px 12px 8px;
+    font-size: 20px;
+  }
+  .look-hint {
+    font-size: 16px;
+    gap: 10px;
   }
 }
 @media (max-height: 640px) and (max-width: 899px) {
   .look-h .l3 {
-    bottom: 172px;
+    bottom: 204px;
   }
   .look-sub p {
     font-size: 18px;
@@ -259,7 +268,7 @@ html.boot .nav {
 
 /* ---------- 2. why */
 .why {
-  padding: 14vh var(--gut) 44vh;
+  padding: 14vh var(--gut) 28vh;
 }
 .why-t {
   max-width: 1320px;
@@ -628,28 +637,30 @@ html.boot .nav {
 .bento {
   display: grid;
   gap: 12px;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .t {
   position: relative;
-  border-radius: 24px;
+  border-radius: 20px;
   overflow: hidden;
-  min-height: 340px;
+  min-height: 272px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 24px;
+  padding: 16px;
   background: var(--paper);
   isolation: isolate;
   transform-origin: 50% 0;
 }
 .t h3 {
-  font-size: 44px;
+  font-size: clamp(28px, 8.2vw, 56px);
   line-height: 0.92;
 }
 .t p {
   margin-top: 6px;
   max-width: 32ch;
+  font-size: 18px;
+  line-height: 1.2;
 }
 .t > img {
   position: absolute;
@@ -670,7 +681,11 @@ html.boot .nav {
 .t-glass {
   background: #000;
   color: #fff;
-  min-height: 460px;
+  grid-column: 1/-1;
+  min-height: clamp(320px, 88vw, 560px);
+}
+.t-glass h3 {
+  font-size: clamp(40px, 11vw, 64px);
 }
 .t-glass p,
 .t-rain p {
@@ -678,7 +693,6 @@ html.boot .nav {
 }
 .t-rain {
   color: #fff;
-  min-height: 380px;
   background: #000;
 }
 .t-rain::after,
@@ -694,15 +708,15 @@ html.boot .nav {
   opacity: 0.76;
 }
 .t-rain::after {
-  height: 78%;
-  opacity: 0.9;
+  height: 88%;
+  opacity: 0.92;
 }
 .t-gram {
   background: var(--iris);
   justify-content: space-between;
 }
 .big {
-  font-size: clamp(180px, 58vw, 330px);
+  font-size: clamp(84px, 25.5vw, 220px);
   line-height: 0.76;
   display: flex;
   padding-top: 14px;
@@ -724,10 +738,11 @@ html.boot .nav {
   background: #dfe5e3;
 }
 .shoot {
+  --d: 116px;
   align-self: center;
-  width: 176px;
-  height: 176px;
-  margin: 24px 0;
+  width: var(--d);
+  height: var(--d);
+  margin: 10px 0 18px;
   border-radius: 50%;
   background: #c3cbc9;
   box-shadow:
@@ -737,8 +752,8 @@ html.boot .nav {
   place-items: center;
 }
 .shoot i {
-  width: 136px;
-  height: 136px;
+  width: 77%;
+  height: 77%;
   border-radius: 50%;
   background: var(--iris);
   box-shadow:
@@ -747,22 +762,71 @@ html.boot .nav {
     inset 0 3px 3px rgba(255, 255, 255, 0.6),
     inset 0 -8px 14px rgba(0, 0, 0, 0.14);
 }
-.t-days svg {
-  position: absolute;
-  right: 8px;
-  top: 8px;
-  width: min(78%, 300px);
+/* the number sits inside the ring and its unit in the gap, so they can never run into each other */
+.t-days {
+  justify-content: space-between;
 }
-.t-days path {
+.gauge {
+  position: relative;
+  container-type: inline-size;
+  align-self: center;
+  width: min(100%, 300px);
+  aspect-ratio: 158/134;
+}
+.gauge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.gauge path {
   fill: none;
   stroke-width: 26;
   stroke-linecap: butt;
+}
+.gauge h3 {
+  position: absolute;
+  inset: 0;
+  font-size: 72px;
+  font-size: 47cqi;
+  line-height: 1;
+  text-align: center;
+}
+.gauge h3 span,
+.gauge h3 small {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+.gauge h3 span {
+  top: 62%;
+  transform: translateY(-50%);
+}
+.gauge h3 small {
+  bottom: -0.1em;
+  font-size: 0.33em;
+}
+.t-days p {
+  margin-top: 14px;
 }
 .d0 {
   stroke: #d2d9d7;
 }
 .d1 {
   stroke: #000;
+}
+@media (min-width: 600px) {
+  .t {
+    padding: 24px;
+    min-height: 340px;
+  }
+  .t p {
+    font-size: var(--m);
+    line-height: 1.28;
+  }
+  .shoot {
+    --d: 176px;
+    margin: 24px 0;
+  }
 }
 @media (min-width: 900px) {
   .bento {
@@ -771,6 +835,7 @@ html.boot .nav {
   }
   .t {
     padding: 32px;
+    border-radius: 24px;
   }
   .t-glass {
     grid-column: span 7;
@@ -787,8 +852,12 @@ html.boot .nav {
   .big {
     font-size: clamp(230px, 24.6vw, 470px);
   }
-  .t h3 {
+  .t h3,
+  .t-glass h3 {
     font-size: clamp(52px, 4.6vw, 84px);
+  }
+  .gauge h3 {
+    font-size: 47cqi;
   }
   .det {
     padding-top: 150px;
@@ -806,6 +875,21 @@ html.boot .nav {
   background: #fff;
   color: #000;
   --mut: #475150;
+  padding: 40px 0 24px;
+}
+.more .lid {
+  font-size: clamp(72px, 21.5vw, 150px);
+}
+.more .more-r {
+  padding: 10px var(--gut) 8px;
+}
+@media (min-width: 900px) {
+  .more {
+    padding: 64px 0 40px;
+  }
+  .more .lid {
+    font-size: min(11.5vw, 200px);
+  }
 }
 /* ---------- 10. reserve */
 .res {
@@ -876,11 +960,15 @@ html.boot .nav {
 }
 
 /* ---------- 11. end */
+.s-end {
+  --e: 48vh;
+  --e: min(48svh, calc(100svh - 360px)); /* on short phones, higher up, clear of the links below */
+}
 .end-t {
   position: absolute;
   left: 0;
   right: 0;
-  top: 48%;
+  top: var(--e);
   text-align: center;
   font-size: min(25vw, 62svh);
   line-height: 0.84;
@@ -891,11 +979,30 @@ html.boot .nav {
 .end-b {
   position: absolute !important;
   left: 50%;
-  top: calc(48% + min(14vw, 34svh));
+  top: calc(var(--e) + min(14vw, 34svh));
   margin-left: -62px;
   width: 124px;
   opacity: 0;
   visibility: hidden;
+}
+.end-p {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--e) + min(14vw, 34svh) + 64px);
+  text-align: center;
+  font-size: var(--s);
+  line-height: 1.2;
+  color: #b4bdbb;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* the more you pull past the end, the more these make room for the eye */
+.end-t,
+.end-b {
+  --p: 0;
+  filter: opacity(calc(1 - 0.92 * var(--p)));
 }
 .end-f {
   position: absolute;
@@ -926,7 +1033,7 @@ html.boot .nav {
   }
   .look-sub {
     right: auto;
-    width: 300px;
+    width: 340px;
     bottom: 16px;
     gap: 10px;
   }
@@ -935,6 +1042,7 @@ html.boot .nav {
     line-height: 1.15;
   }
   .look-hint {
+    left: auto;
     bottom: 20px;
   }
   .cap {
@@ -999,7 +1107,10 @@ html.boot .nav {
     top: 36%;
   }
   .end-b {
-    top: 62%;
+    top: 58%;
+  }
+  .end-p {
+    display: none;
   }
   .end-f p {
     display: none;
@@ -1016,6 +1127,7 @@ html.calm .flip-rot,
 html.calm .af,
 html.calm .look-hint,
 html.calm .end-b,
+html.calm .end-p,
 html.calm .ball,
 html.calm #ghosts,
 html.calm .s-finish .sw,
@@ -1054,6 +1166,9 @@ html.calm .cap h2 {
   font-size: clamp(46px, 4.8vw, 84px);
   line-height: 0.9;
 }
+html.calm picture {
+  display: contents;
+}
 html.calm .fb {
   width: 100%;
   height: auto;
@@ -1074,12 +1189,6 @@ html.calm .s-look .fb {
 @media (max-width: 899px) and (max-aspect-ratio: 1/1) {
   html.calm .s-look .fb {
     top: max(45svh - 62vw, 92px + 1.6 * clamp(80px, min(25.4vw, 17svh), 150px) - 36vw);
-  }
-  html.calm .look-sub p {
-    text-shadow:
-      0 0 4px #000,
-      0 0 12px #000,
-      0 0 24px #000;
   }
 }
 html.calm .look-h {
@@ -1114,6 +1223,12 @@ html.calm .apart {
   justify-content: flex-start;
   gap: 0.18em;
   font-size: 19vw;
+}
+/* the light runs from edge to edge */
+html.calm .s-inside .fb {
+  margin: 0 calc(var(--gut) * -1);
+  width: calc(100% + var(--gut) * 2);
+  max-width: none;
 }
 html.calm .s-flip .stage {
   padding-top: 0;

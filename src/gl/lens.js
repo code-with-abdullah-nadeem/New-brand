@@ -118,8 +118,8 @@ const cap = (R, sag, z, n = 26) => {
   return out;
 };
 
-const glassVert = /* glsl */ `varying vec3 vW, vN; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
-const glassFrag = /* glsl */ `precision highp float; varying vec3 vW, vN; uniform vec3 uTint, uTint2; uniform float uK, uRim, uSpin, uMark;
+const glassVert = /* glsl */ `varying vec3 vW, vN; varying vec2 vL; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vL = position.xy; vN = normalize(mat3(modelMatrix)*normal); gl_Position = projectionMatrix*viewMatrix*w; }`;
+const glassFrag = /* glsl */ `precision highp float; varying vec3 vW, vN; varying vec2 vL; uniform vec3 uTint, uTint2, uSun; uniform vec2 uFoot; uniform float uK, uRim, uSpin, uMark;
 float bx(vec2 p, vec2 b, float s){ vec2 d = abs(p)-b; return smoothstep(s,-s,max(d.x,d.y)); }
 vec2 hit(vec3 O, vec3 R, vec3 C){ vec3 n = normalize(-C), X = normalize(cross(vec3(0.,1.,0.),n)), Y = cross(n,X); float d = dot(R,n); if(d>-.02) return vec2(1e4); float t = dot(C-O,n)/d; if(t<0.) return vec2(1e4); vec3 h = O+R*t-C; return vec2(dot(h,X),dot(h,Y)); }
 void main(){
@@ -136,10 +136,11 @@ void main(){
   float hz = exp(-pow((R.y-.16)/.085,2.))*(.45+.55*sin(atan(R.x,R.z)*3.+1.2)); hz = max(hz,0.)*.85*smoothstep(.985,.80,nv) + smoothstep(.55,.95,R.y)*.30;
   vec3 L = vec3(1.)*mark*4.6*uMark + mix(uTint,vec3(1.),.10)*key*3.6 + uTint2*st*3.8 + mix(uTint2,vec3(1.,.62,.32),.5)*wm*1.7 + uTint*win*1.5 + mix(uTint2,vec3(1.),.35)*(r1+r2)*1.9 + mix(uTint,vec3(1.),.25)*hz*1.25;
   vec3 col = L*F*uK + mix(uTint2,vec3(.55,.85,.88),.6)*pow(1.-nv,3.2)*uRim;
+  float l = length(vL*vec2(1.,uFoot.y))/uFoot.x; col += uSun*(.05+.22*smoothstep(.55,.97,l))*smoothstep(1.03,.95,l); // the light as it lands on the glass
   col = col/(1.+max(max(col.r,col.g),col.b)*.55); col = pow(max(col,0.),vec3(1./2.1));
   gl_FragColor = vec4(col,1.);
 }`;
-export function glassMat(tint, tint2, k = 1, rim = 0.1, mark = 0) {
+export function glassMat(tint, tint2, k = 1, rim = 0.1, mark = 0, foot = 0, squash = 1) {
   return new THREE.ShaderMaterial({
     vertexShader: glassVert,
     fragmentShader: glassFrag,
@@ -150,6 +151,8 @@ export function glassMat(tint, tint2, k = 1, rim = 0.1, mark = 0) {
       uRim: { value: rim },
       uSpin: { value: 0 },
       uMark: { value: mark },
+      uSun: { value: new THREE.Vector3() },
+      uFoot: { value: new THREE.Vector2(Math.max(foot, 0.001), squash) },
     },
     transparent: true,
     blending: THREE.AdditiveBlending,
@@ -220,128 +223,9 @@ export function buildStudio(renderer, size = 512) {
   return rt.texture;
 }
 
-const rayVert = /* glsl */ `attribute vec3 aNext; attribute float aSide, aT, aW; attribute vec3 aCol; uniform vec2 uRes; uniform float uWidth; varying float vS, vT; varying vec3 vC;
-void main(){ vec4 a = projectionMatrix*modelViewMatrix*vec4(position,1.), b = projectionMatrix*modelViewMatrix*vec4(aNext,1.); vec2 A = a.xy/a.w, B = b.xy/b.w; vec2 d = (B-A)*uRes; float l = length(d); d = l>1e-5 ? d/l : vec2(1.,0.); vec2 n = vec2(-d.y,d.x);
- a.xy += n*aSide*uWidth*aW/uRes*2.*a.w; gl_Position = a; vS = aSide; vT = aT; vC = aCol; }`;
-const rayFrag = /* glsl */ `precision highp float; uniform float uP, uTail, uGain; varying float vS, vT; varying vec3 vC; void main(){ float on = smoothstep(uP+.004,uP-.010,vT)*smoothstep(uTail-.06,uTail+.02,vT); float head = exp(-pow((vT-uP+.012)/.018,2.)); float s = abs(vS); float core = exp(-s*s*90.), glow = exp(-s*s*7.)*.20; vec3 c = (vC*(core+glow)*on + vec3(1.)*(core+glow*2.2)*head*step(vT,uP+.01))*uGain; gl_FragColor = vec4(c*(1.-smoothstep(.8,1.,s)),1.); }`;
-export class Rays {
-  constructor() {
-    const P = [],
-      N = [],
-      S = [],
-      T = [],
-      W = [],
-      C = [],
-      I = [];
-    const hs = [-1.55, -1.05, -0.52, 0, 0.52, 1.05, 1.55];
-    const cols = [
-      [0.6, 0.62, 1],
-      [0.62, 0.86, 1],
-      [0.8, 1, 0.98],
-      [1, 1, 1],
-      [1, 0.97, 0.84],
-      [1, 0.86, 0.56],
-      [1, 0.68, 0.36],
-    ];
-    const add = (pts, col, w, t0 = null) => {
-      let L = [0];
-      for (let i = 1; i < pts.length; i++) L.push(L[i - 1] + Math.hypot(pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2]));
-      const ts = pts.map((p, i) => p[3] ?? L[i]);
-      for (let i = 0; i < pts.length - 1; i++) {
-        const n = 12;
-        for (let k = 0; k < n; k++) {
-          const a = k / n,
-            b = (k + 1) / n,
-            base = P.length / 3;
-          for (const u of [a, b])
-            for (const s of [-1, 1]) {
-              const at = q => [0, 1, 2].map(j => pts[i][j] + (pts[i + 1][j] - pts[i][j]) * q);
-              const p = at(u),
-                q = at(u + 0.02);
-              P.push(...p);
-              N.push(...q);
-              S.push(s);
-              T.push(ts[i] + (ts[i + 1] - ts[i]) * u);
-              W.push(w);
-              C.push(...col);
-            }
-          I.push(base, base + 1, base + 2, base + 2, base + 1, base + 3);
-        }
-      }
-    };
-    // z stations: world, front, second, iris, doublet, mirror; t is hand-set so every ray keeps step
-    const M = -4.9,
-      F = 3.9;
-    hs.forEach((h, i) => {
-      const m = 0.217 * h,
-        zm = M - m;
-      const c = cols[i];
-      const x = 0;
-      add(
-        [
-          [x, h, 30, 0],
-          [x, h, 7.25, 0.34],
-          [x, h * 0.97, 6.8, 0.35],
-          [x, h * 0.74, 4.25, 0.4],
-          [x, h * 0.58, 2.35, 0.44],
-          [x, h * 0.52, 0.5, 0.48],
-          [x, m, zm, 0.6],
-        ],
-        c,
-        1,
-      );
-      add(
-        [
-          [x, m, zm, 0.6],
-          [x, F - 0.08, M - h * 0.002, 0.74],
-        ],
-        c,
-        0.72,
-      );
-      add(
-        [
-          [x, m, zm, 0.6],
-          [x, -h * 0.34, -14.9, 0.8],
-          [x, -h * 0.34, -34, 1.0],
-        ],
-        c,
-        0.92,
-      );
-    });
-    const g = new THREE.BufferGeometry();
-    const f = (n, a, s) => g.setAttribute(n, new THREE.Float32BufferAttribute(a, s));
-    f('position', P, 3);
-    f('aNext', N, 3);
-    f('aSide', S, 1);
-    f('aT', T, 1);
-    f('aW', W, 1);
-    f('aCol', C, 3);
-    g.setIndex(I);
-    this.u = {
-      uRes: { value: new THREE.Vector2(1, 1) },
-      uWidth: { value: 15 },
-      uP: { value: 0 },
-      uTail: { value: -0.1 },
-      uGain: { value: 1 },
-    };
-    this.mesh = new THREE.Mesh(
-      g,
-      new THREE.ShaderMaterial({
-        vertexShader: rayVert,
-        fragmentShader: rayFrag,
-        uniforms: this.u,
-        transparent: true,
-        blending: THREE.AdditiveBlending,
-        side: THREE.DoubleSide,
-        depthWrite: false,
-        depthTest: true,
-        toneMapped: false,
-      }),
-    );
-    this.mesh.frustumCulled = false;
-    this.mesh.renderOrder = 20;
-  }
-}
+/* The beam: how wide it is where it meets the glass, and how much of that is left further in. The light itself is in light.js. */
+export const BEAM = 1.55,
+  LEFT = { front: 0.985, second: 0.74, blades: 0.58, doublet: 0.52, mirror: 0.217, eyepiece: 0.34 };
 
 export class Lens {
   constructor(env) {
@@ -368,7 +252,7 @@ export class Lens {
       accent: phys({ color: 0x9ad9cf, metalness: 0, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.1 }),
       edge: std({ color: 0x0a0d0e, metalness: 0, roughness: 0.6, transparent: true, opacity: 0.88 }),
     });
-    this.coats = [];
+    this.lit = []; // everything the light can land on, and when it gets there
     const part = (name, z, ez, build, extra = {}) => {
       const p = new THREE.Group();
       p.name = name;
@@ -386,11 +270,12 @@ export class Lens {
       return o;
     };
     m.rimline = std({ color: 0x7fa6a4, metalness: 0.2, roughness: 0.25, transparent: true, opacity: 0.55 });
-    const glass = (p, R, sagF, sagB, th, t1, t2, k = 1) => {
-      const f = glassMat(t1, t2, k, 0.1, 0.05),
-        b = glassMat(t2, t1, k * 0.62, 0.04);
+    const glass = (p, R, sagF, sagB, th, t1, t2, k, name, at) => {
+      const foot = BEAM * LEFT[name],
+        f = glassMat(t1, t2, k, 0.1, 0.05, foot),
+        b = glassMat(t2, t1, k * 0.62, 0.04, 0, foot);
       b.side = THREE.DoubleSide;
-      this.coats.push(f, b);
+      this.lit.push({ m: f, at, foot, k: name === 'doublet' ? 0.5 : 1 }, { m: b, at, foot, k: 0.25 });
       const zf = th / 2,
         zb = -th / 2;
       const F = mesh(p, revolve(cap(R, sagF, zf), 96), f);
@@ -485,7 +370,7 @@ export class Lens {
     });
     // ---- first element
     part('front', 2.42, 7.0, p => {
-      const q = glass(p, 1.93, 0.6, 0.1, 0.42, VIOLET, CYAN, 1);
+      const q = glass(p, 1.93, 0.6, 0.1, 0.42, VIOLET, CYAN, 1, 'front', 0.34);
       this.frontGlass = q.F;
       q.F.material.uniforms.uMark.value = 1;
     });
@@ -511,7 +396,7 @@ export class Lens {
       }
     });
     part('second', 1.35, 4.25, p => {
-      glass(p, 1.7, 0.34, 0.3, 0.34, GREEN, AMBER, 0.8);
+      glass(p, 1.7, 0.34, 0.3, 0.34, GREEN, AMBER, 0.8, 'second', 0.4);
     });
     // ---- iris
     part(
@@ -557,9 +442,9 @@ export class Lens {
           side: THREE.DoubleSide,
           transparent: true,
           toneMapped: false,
-          uniforms: { uO: { value: 0.5 }, uT: { value: 0 }, uLit: { value: 1 } },
+          uniforms: { uO: { value: 0.5 }, uT: { value: 0 }, uLit: { value: 1 }, uSun: { value: new THREE.Vector3() } },
           vertexShader: `varying vec2 vP; varying vec3 vW; varying mat3 vM; void main(){ vP = position.xy; vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; vM = mat3(modelMatrix); gl_Position = projectionMatrix*viewMatrix*w; }`,
-          fragmentShader: `precision highp float; varying vec2 vP; varying vec3 vW; varying mat3 vM; uniform float uO, uT, uLit; const float C = 1.76, RB = 2.55;
+          fragmentShader: `precision highp float; varying vec2 vP; varying vec3 vW; varying mat3 vM; uniform float uO, uT, uLit; uniform vec3 uSun; const float C = 1.76, RB = 2.55;
         void main(){ float px = fwidth(vP.x)+fwidth(vP.y); float open = uO*1.70, d = RB-open, mx = -9., eb = 1., A = atan(vP.y,vP.x)+1.9;
           for(int i=0;i<11;i++){ float a = float(i)*.571198664+uT, a2 = a+.571198664; float e = length(vP-d*vec2(cos(a),sin(a)))-RB, e2 = length(vP-d*vec2(cos(a2),sin(a2)))-RB; mx = max(mx,e); if(e>-px*.5&&e2<=0.){ eb = e; A = a; } }
           float cov = smoothstep(-px*.5,px*.5,mx); if(cov<.004) discard;
@@ -567,6 +452,8 @@ export class Lens {
           float k1 = smoothstep(.15,1.,dot(R,normalize(vec3(-.62,.62,.52)))), k2 = smoothstep(.45,1.,dot(R,normalize(vec3(.92,.1,.36)))), k3 = smoothstep(.55,1.,dot(R,normalize(vec3(.2,-.85,.5))));
           float br = .56+.018*sin(length(vP)*150.+A*7.); vec3 c = vec3(.030,.036,.040) + vec3(.40,.46,.49)*k1*.62 + vec3(.46,.55,.58)*k2*.5 + vec3(.42,.27,.17)*k3*.45; c *= br;
           c += vec3(.55,.66,.70)*exp(-eb*eb/(px*px*1.6+1e-6))*.42; c *= 1.-.42*exp(-max(eb-px,0.)*13.)*step(uO,.97); c *= smoothstep(1.80,1.62,length(vP))*.55+.45;
+          if(gl_FrontFacing){ float l = length(vP)/${(BEAM * LEFT.blades).toFixed(3)}, on = smoothstep(1.05,.93,l); vec3 hot = uSun*br*(.55+.45*cos(A*2.+.6)*.6);
+            c += hot*on*(.20+.22*smoothstep(.4,1.,l)) + uSun*on*exp(-eb*eb/(px*px*5.+1e-6))*.4 + uSun*.045*exp(-max(l-1.,0.)*3.2); }
           gl_FragColor = vec4(pow(c*uLit,vec3(1./2.0))*cov, cov); }`,
           blending: THREE.CustomBlending,
           blendSrc: THREE.OneFactor,
@@ -578,11 +465,11 @@ export class Lens {
       { spin: 0.6 },
     );
     part('doublet', -0.12, 0.55, p => {
-      glass(p, 1.62, 0.42, 0.1, 0.3, AMBER, ROSE, 0.75);
+      glass(p, 1.62, 0.42, 0.1, 0.3, AMBER, ROSE, 0.75, 'doublet', 0.48);
       const q = new THREE.Group();
       q.position.z = -0.34;
       p.add(q);
-      glass(q, 1.62, 0.06, -0.34, 0.22, CYAN, VIOLET, 0.6);
+      glass(q, 1.62, 0.06, -0.34, 0.22, CYAN, VIOLET, 0.6, 'doublet', 0.485);
       mesh(
         p,
         turned(
@@ -687,8 +574,9 @@ export class Lens {
       });
       fg.translate(0, 0, -0.035);
       mesh(f, fg, m.steel);
-      const film = glassMat(ROSE, CYAN, 1.3, 0.22);
+      const film = glassMat(ROSE, CYAN, 1.3, 0.22, 0, BEAM * LEFT.mirror, Math.SQRT1_2);
       film.side = THREE.DoubleSide;
+      this.lit.push({ m: film, at: 0.6, foot: BEAM * LEFT.mirror, k: 1 });
       const fm = mesh(f, new THREE.PlaneGeometry(2.5, 3.1), film);
       fm.renderOrder = 11;
       this.film = film;
@@ -914,7 +802,7 @@ export class Lens {
       q.rotation.x = Math.PI;
       q.position.z = -0.3;
       p.add(q);
-      glass(q, 1.28, 0.2, 0.1, 0.2, GREEN, VIOLET, 0.9).F.material.uniforms.uMark.value = 0.8;
+      glass(q, 1.28, 0.2, 0.1, 0.2, GREEN, VIOLET, 0.9, 'eyepiece', 0.8).F.material.uniforms.uMark.value = 0.8;
     });
     for (const p of this.order) {
       p.position.set(0, p.userData.y, p.userData.z);
@@ -1068,8 +956,16 @@ export class Lens {
     this.engraving.needsUpdate = true;
     this.finish(this.fin, false);
   }
-  explode(k, clear = 0, pass = 0, hold = 0) {
-    // k: apart, pass: which groups have been left behind, clear: only the sensor stays
+  /** Light falls on the parts it has reached. p: how far it is, gain and tone: how much of it and what colour, open: what the blades let through. */
+  shine(p, gain, tone, open) {
+    for (const { m, at, foot, k } of this.lit) {
+      m.uniforms.uSun.value.set(...tone).multiplyScalar(k * gain * Math.min(1, Math.max(0, (p - at) / 0.02)));
+      m.uniforms.uFoot.value.x = at > 0.44 ? Math.max(0.001, foot * open) : foot;
+    }
+    this.irisMat.uniforms.uSun.value.set(...tone).multiplyScalar(gain * Math.min(1, Math.max(0, (p - 0.432) / 0.012)));
+  }
+  explode(k, clear = 0, pass = 0, hold = 0, gap = 0) {
+    // k: apart, pass: which groups have been left behind, clear: only the sensor stays, gap: room behind the blades
     const G = {
       bezel: 1,
       front: 1,
@@ -1095,6 +991,7 @@ export class Lens {
       const dir = g === 3 || g === 4 ? -1 : 1;
       const w = hold && (g === undefined || g > 2) ? hold : 0;
       p.position.z = u.z + (u.ez - u.z) * k + dir * q * 30 - w * w * (3 - 2 * w) * 30;
+      if (gap && (p.name === 'doublet' || p.name === 'focus')) p.position.z -= gap;
       p.visible = q < 0.995;
       p.position.y = u.y + ((u.ey || u.y) - u.y) * k;
       p.rotation.z = u.spin * k;

@@ -29,6 +29,10 @@ const here = (href: string) => (href === `/${page}` ? 'page' : undefined);
     </svg>
     <span class="vh">Sound</span>
   </button>
+  <button class="switch nav-motion" type="button" role="switch" aria-checked="true" data-motion data-lock hidden>
+    <span>Motion</span>
+    <i></i>
+  </button>
   <a class="btn btn-sm" href="/reserve" aria-current={here('/reserve')} data-lock>
     <span>Reserve yours</span>
   </a>
@@ -44,4 +48,8 @@ const here = (href: string) => (href === `/${page}` ? 'page' : undefined);
       <Lid href={p.href} label={p.label} img={p.img} aria-current={here(p.href)} />
     ))}
   </nav>
+  <button class="switch menu-motion" type="button" role="switch" aria-checked="true" data-motion hidden>
+    <span>Motion</span>
+    <i></i>
+  </button>
 </div>

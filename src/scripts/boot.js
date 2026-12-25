@@ -37,8 +37,10 @@
   }
   if (given) gl = 'off';
   h.dataset.gl = gl;
-  var less = w.matchMedia('(prefers-reduced-motion:reduce)').matches;
-  if (gl !== 'off' && (asked === '1' || (gl === 'on' && !less))) {
+  if (/[?&]still\b/.test(w.location.search)) asked = '0';
+  var less = w.matchMedia('(prefers-reduced-motion:reduce)').matches,
+    off = asked === '0' && h.dataset.page !== 'try'; // on that page nothing moves unless you move it
+  if (gl !== 'off' && !off && (asked === '1' || (gl === 'on' && !less))) {
     h.classList.remove('calm');
     h.classList.add('boot');
     // if the main script never arrives, give the reader the still page instead of a black one
@@ -48,5 +50,5 @@
         h.classList.add('calm');
       }
     }, 15000);
-  }
+  } else h.dataset.still = gl === 'off' ? 'off' : off ? 'asked' : gl === 'slow' ? 'slow' : 'less'; // why it stands still
 })(document, window);

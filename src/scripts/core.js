@@ -40,6 +40,8 @@ export const store = {
     }
   },
 };
+/** Motion was turned off, but this page is something you use rather than watch: it runs, without the show around it. */
+export const QUIET = LIVE && store.get('oye-motion') === '0';
 const session = {
   take(k) {
     try {
@@ -114,11 +116,11 @@ export function smooth({ restore = true } = {}) {
 
 /* ---------------------------------------------------------------- the cut between pages */
 let leaving = false;
-export function leave(url) {
+export function leave(url, go = () => (location.href = url)) {
   if (leaving) return;
   leaving = true;
-  if (!LIVE) {
-    location.href = url;
+  if (!LIVE || QUIET) {
+    go();
     return;
   }
   lenis?.stop();
@@ -128,8 +130,8 @@ export function leave(url) {
     .timeline({
       onUpdate: iris.draw,
       onComplete() {
-        session.set('oye-cut', '1');
-        location.href = url;
+        if (url) session.set('oye-cut', '1');
+        go();
       },
     })
     .to(iris, { k: 1, turn: '+=0.9', duration: 0.62, ease: 'power3.inOut' })
@@ -155,9 +157,12 @@ export async function enter(ready, reveal) {
   if (!cut && !TEST) gsap.fromTo(line, { scaleX: 0 }, { scaleX: 0.8, duration: 1.6, ease: 'power2.out' });
   await Promise.all([ready, document.fonts?.ready]);
   html.classList.remove('boot');
-  if (TEST) {
+  if (TEST || QUIET) {
+    gsap.killTweensOf(line);
     cover.remove();
-    reveal?.(gsap.timeline());
+    const tl = gsap.timeline();
+    reveal?.(tl);
+    if (QUIET) tl.progress(1);
     window.oyeReady = true;
     return;
   }
@@ -185,7 +190,7 @@ export async function enter(ready, reveal) {
 
 /** Shut, change something, open again. Used for cuts inside a page. */
 export function cut(change) {
-  if (!LIVE || leaving) {
+  if (!LIVE || QUIET || leaving) {
     change();
     return;
   }
@@ -337,23 +342,52 @@ function cursor(e) {
   }
 }
 
-/* ---------------------------------------------------------------- still page: offer the moving one */
+/* ---------------------------------------------------------------- motion: the visitor decides, on every page */
+function motion() {
+  const can = html.dataset.gl !== 'off',
+    live = LIVE && !QUIET;
+  for (const b of $$('[data-motion]')) {
+    b.hidden = !can;
+    if (b.getAttribute('role') === 'switch') b.setAttribute('aria-checked', live);
+    else b.firstElementChild.textContent = live ? 'Turn motion off' : 'Turn motion on';
+    b.addEventListener('click', () => setMotion(!live));
+  }
+  if (LIVE) return;
+  // coming back from the moving version: carry on where you were
+  history.scrollRestoration = 'auto';
+  const at = session.take('oye-at');
+  if (at) document.getElementById(at)?.scrollIntoView();
+}
+function setMotion(on) {
+  const kept = store.set('oye-motion', on ? '1' : '0');
+  if (!on) {
+    const here = $$('main > section[id]')
+      .filter(s => s.getBoundingClientRect().top < innerHeight * 0.4)
+      .pop();
+    if (here && scrollY > innerHeight * 0.5) session.set('oye-at', here.id);
+    history.scrollRestoration = 'manual';
+  }
+  // without storage the choice travels in the address, and an address that asks for the still page has to let go of it
+  const to = on ? (location.search.includes('still') ? '' : null) : kept ? null : '?still';
+  leave(null, () => (to === null ? location.reload() : location.assign(location.pathname + to)));
+}
+
+/* ---------------------------------------------------------------- still page nobody asked for: say why, offer the moving one */
 function calmBar() {
-  const box = $('#calmBar');
-  if (!box) return;
-  const gl = html.dataset.gl,
-    go = $('#calmGo');
+  const box = $('#calmBar'),
+    why = html.dataset.still;
+  if (!box || why === 'asked') return;
+  const go = $('#calmGo');
   box.hidden = false;
-  $('#calmT').textContent =
-    gl === 'off'
-      ? 'This browser cannot draw in 3D, so this is the still version.'
-      : gl === 'slow'
-        ? 'This device draws 3D slowly, so this is the still version.'
-        : 'Your device asks for less motion, so this is the still version.';
-  go.firstElementChild.textContent = gl === 'off' ? 'Close' : 'Play it moving';
+  $('#calmT').textContent = {
+    off: 'This browser cannot draw in 3D, so this is the still version.',
+    slow: 'This device draws 3D slowly, so this is the still version.',
+    less: 'Your device asks for less motion, so this is the still version.',
+  }[why];
+  go.firstElementChild.textContent = why === 'off' ? 'Close' : 'Play it moving';
   go.addEventListener('click', () => {
     box.hidden = true;
-    if (gl !== 'off' && store.set('oye-motion', '1')) location.reload();
+    if (why !== 'off') setMotion(true);
   });
 }
 
@@ -367,6 +401,7 @@ export function focusRows(list) {
 
 bar();
 links();
+motion();
 if (LIVE) {
   addEventListener('pointermove', cursor, { passive: true });
 } else calmBar();

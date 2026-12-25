@@ -1,17 +1,23 @@
 ---
 import type { ImageMetadata } from 'astro';
-const { name, alt = '', eager = false, class: cls, ...rest } = Astro.props;
+const { name, tall, alt = '', eager = false, class: cls, ...rest } = Astro.props;
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/img/*.webp', { eager: true });
-const im = files[`../assets/img/${name}.webp`].default;
+const pick = (n: string) => files[`../assets/img/${n}.webp`].default;
+const im = pick(name),
+  up = tall && pick(tall); // another picture for upright windows
+const Wrap = up ? 'picture' : Fragment;
 ---
 
-<img
-  class={cls}
-  src={im.src}
-  width={im.width}
-  height={im.height}
-  alt={alt}
-  loading={eager ? 'eager' : 'lazy'}
-  decoding="async"
-  {...rest}
-/>
+<Wrap>
+  {up && <source media="(max-width: 899px)" srcset={up.src} width={up.width} height={up.height} />}
+  <img
+    class={cls}
+    src={im.src}
+    width={im.width}
+    height={im.height}
+    alt={alt}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    {...rest}
+  />
+</Wrap>

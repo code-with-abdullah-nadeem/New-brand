@@ -123,6 +123,13 @@ for (const d of ["default-src 'none'", "script-src 'self';", "frame-ancestors 'n
   if (!csp.includes(d)) bad('vercel.json', `content policy lacks ${d}`);
 if (/script-src[^;]*unsafe/.test(csp)) bad('vercel.json', 'content policy allows unsafe scripts');
 
+// leaning the phone moves the eye, which needs these two for our own pages; everything else stays shut
+const allow = head['permissions-policy'] || '';
+for (const f of ['accelerometer', 'gyroscope'])
+  if (!allow.includes(`${f}=(self)`)) bad('vercel.json', `blocks the ${f}, so tilting does nothing`);
+for (const f of ['camera', 'microphone', 'geolocation', 'payment'])
+  if (!allow.includes(`${f}=()`)) bad('vercel.json', `leaves ${f} open`);
+
 /* what a visitor downloads */
 const size = f => statSync(join(DIST, f)).size,
   js = files.filter(f => f.endsWith('.js')).reduce((n, f) => n + size(f), 0),

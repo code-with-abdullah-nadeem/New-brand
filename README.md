@@ -6,7 +6,7 @@ Ten static pages, one typeface (Bebas Neue), one idea: opening the aperture turn
 
 | Page | What happens there |
 | --- | --- |
-| `/` | The scroll story: an eye becomes a lens, comes apart, lets the light in |
+| `/` | The scroll story: an eye becomes a lens, comes apart, lets the light in. Tilt your phone and the eye follows. Pull past the end and it starts again |
 | `/camera` | Hold it, turn it, take it apart, see it at its real size on your own screen |
 | `/try` | Look through it. 36 frames a day, and you see them tomorrow at 7 |
 | `/photos` | Twelve photos on a light table with a loupe. Open one and move the focus |
@@ -39,6 +39,11 @@ Your own photos on `/photos` appear at 7 the next morning. To see them at once, 
 - `src/gl` draws, `src/scripts` decides, `src/data` holds the words and numbers, `src/styles` has one file per page.
 - Every page is written as a complete still version first. `src/scripts/boot.js` switches to the moving one before the first paint, and only if the browser has real 3D and the visitor has not asked for less motion. If anything fails later, the still page comes back.
 - When a device is too slow, the 3D gives up pixels before it gives up smoothness (`steady` in `core.js`).
+- **Motion is the visitor's choice.** Next to "Look through it", in the bar and in the menu there is a switch between the moving and the still version. It is remembered on every page. `/?still` links straight to the still version. `/try` always runs, because nothing there moves unless you move it.
+- **The length of the story** is one table: `PACE` at the top of the timeline in `home.js`, in screens of scrolling per stretch. The heights follow from it.
+- **The light** is in `src/gl/light.js`. The scroll says how far it has come (`ray.p`), how strong it is (`ray.g`) and whether it is noon or dusk (`ray.sun`); the blades, the glass and the mirror answer to it.
+- **The loop** is `goRound` in `home.js`. The page does end, so the footer can be reached. Only a new pull past the end wakes the eye again.
+- **Tilt** is `tilt.js`. Android starts by itself, an iPhone has to be asked, and only after a tap on the eye. It needs `accelerometer=(self), gyroscope=(self)` in `vercel.json`; `npm test` fails without them.
 
 ## Make it yours
 
@@ -59,6 +64,7 @@ The site stores nothing about anybody on a server, which removes most of what ca
 | Tampered browser storage | Everything read back is limited, typed and checked against a list (`roll.js`, `name.js`) | Every page opens with rubbish in every key |
 | Leaked secrets | There are none. `.env` files are ignored | `npm test` scans source and build |
 | Vulnerable packages | Exact versions and a lockfile | `npm audit` |
+| Sensors | Only this site's own pages may read how the phone is held. Readings move the eye and are not kept or sent. Camera, microphone, location and the rest stay blocked | `npm test` |
 | Traffic floods | Static files on Vercel's network, covered by its automatic mitigation | Set a spend limit and firewall rules in the Vercel dashboard |
 | Login, sessions, SQL, uploads, webhooks, replay | Not applicable: the site has none of these | |
 

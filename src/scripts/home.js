@@ -21,12 +21,12 @@ import {
   sound,
   smooth,
   lenis,
-  cut,
   picture,
   EYES,
   eyeIndex,
 } from './core.js';
 import { Dial } from './dial.js';
+import { tilt } from './tilt.js';
 import { Stage, S } from '../gl/stage.js';
 import { LOOK } from '../data/finishes.js';
 import { TINY } from '../data/tiny.js';
@@ -192,21 +192,26 @@ function still() {
   shutterButton();
 }
 
-/* two blinks, then it finds you */
-function wake() {
-  html.classList.remove('boot');
-  $('#cover').style.background = 'none';
+/* two blinks, then it finds you. The same when the story starts over, only quicker. */
+function wake(first = true) {
+  if (first) {
+    html.classList.remove('boot');
+    $('#cover').style.background = 'none';
+    gsap.set('.nav', { autoAlpha: 0 });
+  }
   const c = lookChars;
-  const R = innerHeight * 0.5;
+  alive = false;
+  S.eye.lid = 0;
   S.eye.pupil = 0.58;
   S.eye.soft = 1;
-  gsap.set('#lookSub,#lookHint,.nav', { autoAlpha: 0 });
+  gsap.set('#lookSub,#lookHint', { autoAlpha: 0 });
   const cx = innerWidth / 2,
     cy = innerHeight / 2;
-  gsap
+  const tl = gsap
     .timeline({
       onComplete() {
         alive = true;
+        turning = false;
         build(true);
         lenis?.start();
       },
@@ -232,13 +237,77 @@ function wake() {
       },
       1.25,
     )
-    .to('.nav', { autoAlpha: 1, duration: 0.9 }, 1.9)
-    .fromTo('.nav', { y: -24 }, { y: 0, duration: 0.9, clearProps: 'transform' }, 1.9)
     .fromTo('#lookSub,#lookHint', { y: 24 }, { y: 0, autoAlpha: 1, duration: 0.9, stagger: 0.08 }, 2.0)
     .add(() => {
       $('#cover')?.remove();
       window.oyeReady = true;
     });
+  if (first)
+    tl.to('.nav', { autoAlpha: 1, duration: 0.9 }, 1.9).fromTo(
+      '.nav',
+      { y: -24 },
+      { y: 0, duration: 0.9, clearProps: 'transform' },
+      1.9,
+    );
+  else tl.timeScale(1.3);
+}
+
+/* ------------------------------------------------------------------ and again */
+// The page does end, so the last links can be reached. But pull past the end and the eye starts to open;
+// let go and it falls shut, keep pulling and it wakes up at the top of the page, in its next colour.
+const PULL = 520; // px of scrolling past the end
+let turning = false;
+function goRound() {
+  let pull = 0,
+    fresh = false,
+    wheelAt = 0,
+    rest;
+  const show = (v, d = 0.3) => {
+    pull = v;
+    const k = v / PULL;
+    gsap.to(S.life, { peek: 0.3 * k, duration: d, ease: 'power2.out', overwrite: 'auto' });
+    gsap.to('#endT,#wake', { '--p': k, duration: d, ease: 'power2.out', overwrite: 'auto' });
+  };
+  lenis.on('virtual-scroll', ({ deltaY, event }) => {
+    if (turning || lenis.isStopped) return;
+    const now = performance.now(),
+      wheel = event.type === 'wheel';
+    if (P < maxS - 2 || scrollY < html.scrollHeight - innerHeight - 3) {
+      fresh = false;
+      if (pull) show(0);
+    } else {
+      // the flick that brought you here does not count, it has to be a new one
+      if (event.type === 'touchstart' || (wheel && now - wheelAt > 180)) fresh = true;
+      if (fresh && event.type !== 'touchend') show(clamp(pull + clamp(deltaY, -120, 120), 0, PULL));
+      clearTimeout(rest);
+      if (pull >= PULL) again();
+      else rest = setTimeout(() => show(0, 0.9), event.type === 'touchend' ? 120 : 700);
+    }
+    if (wheel) wheelAt = now;
+  });
+  $('#wake').addEventListener('click', again);
+  // whoever comes with the keyboard should see what they have landed on
+  $('#end').addEventListener('focusin', () => {
+    if (!turning) lenis.scrollTo(maxS + 200, { duration: 0.8 });
+  });
+}
+function again() {
+  if (turning) return;
+  turning = true;
+  lenis.stop();
+  sound.play('shut');
+  gsap
+    .timeline()
+    .to(S.life, { peek: 0, duration: 0.22, ease: 'power2.in', overwrite: true }, 0)
+    .to('.s-end .stage', { opacity: 0, duration: 0.4, ease: 'power2.in' }, 0)
+    .add(() => {
+      jump(0);
+      gsap.set('.s-end .stage', { clearProps: 'opacity' });
+      gsap.set('#endT,#wake', { '--p': 0 });
+      setPalette(pal + 1);
+      store.set('oye-eye', String(pal));
+      wake(false);
+    }, '+=0.12');
 }
 
 /* ------------------------------------------------------------------ colour of the eye */
@@ -356,18 +425,120 @@ let sec = {},
   shutY = 0;
 let VH = 0;
 const vh = () => VH || (VH = $('#look .stage').offsetHeight); // measured once per layout, never per frame
-const px = (id, p) => sec[id].t + sec[id].l * p; // section progress -> scroll px
-const prog = (id, y = P) => (sec[id] ? (y - sec[id].t) / Math.max(1, sec[id].l) : 0);
+
+/* How much scrolling each stretch of a scene takes: [up to this point of the scene, screens].
+   Points are what the timeline below is written in. To make the story longer or shorter, change the screens here:
+   the height of every scene follows from them. */
+const PACE = {
+  look: [
+    [0.27, 0.55],
+    [0.45, 0.4],
+    [0.68, 0.55],
+    [0.73, 0.1],
+    [0.93, 0.5],
+    [1, 0.1],
+  ],
+  inside: [
+    [0.055, 0.15],
+    [0.172, 0.45],
+    [0.185, 0.05],
+    [0.315, 0.6],
+    [0.345, 0.12],
+    [0.472, 0.95],
+    [0.525, 0.2],
+    [0.635, 0.5],
+    [0.655, 0.08],
+    [0.765, 0.45],
+    [0.785, 0.08],
+    [0.885, 0.47],
+    [1, 0.45],
+  ],
+  flip: [
+    [0.05, 0.08],
+    [0.31, 0.55],
+    [0.4, 0.12],
+    [0.52, 0.45],
+    [0.56, 0.08],
+    [0.74, 0.5],
+    [0.78, 0.07],
+    [1, 0.4],
+  ],
+  shutter: [
+    [0.74, 1.4],
+    [0.77, 0.05],
+    [0.97, 0.5],
+    [1, 0.05],
+  ],
+  roll: [
+    [0.1, 0.2],
+    [0.3, 0.55],
+    [0.39, 0.25],
+    [0.52, 0.45],
+    [0.6, 0.22],
+    [0.71, 0.42],
+    [0.79, 0.22],
+    [0.9, 0.42],
+    [1, 0.25],
+  ],
+  finish: [
+    [0.34, 0.5],
+    [0.67, 0.5],
+    [1, 0.5],
+  ],
+  end: [[1, 0.75]],
+};
+// before a scene is pinned and after it lets go, one unit of progress is this many screens: [wide, upright]
+const APPROACH = {
+  look: [4, 3.1],
+  inside: [7.8, 6.2],
+  flip: [4.4, 3.4],
+  shutter: [3.8, 2.9],
+  roll: [6.1, 4.8],
+  finish: [3.2, 2.4],
+};
+const px = (id, p) => {
+  // section progress -> scroll px
+  const s = sec[id];
+  if (p <= 0) return s.t + p * s.out;
+  if (p >= 1) return s.t + s.l + (p - 1) * s.out;
+  let i = 0;
+  while (p > s.at[i + 1][0]) i++;
+  const [a, b] = [s.at[i], s.at[i + 1]];
+  return s.t + a[1] + ((p - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
+};
+const prog = (id, y = P) => {
+  // and back
+  const s = sec[id];
+  if (!s) return 0;
+  const d = y - s.t;
+  if (d <= 0) return d / s.out;
+  if (d >= s.l) return 1 + (d - s.l) / s.out;
+  let i = 0;
+  while (d > s.at[i + 1][1]) i++;
+  const [a, b] = [s.at[i], s.at[i + 1]];
+  return a[0] + ((d - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
+};
 function measure() {
   VH = 0;
-  const H = vh();
+  const H = vh(),
+    k = innerWidth < 900 ? 0.92 : 1;
+  for (const id in PACE)
+    $('#' + id).style.setProperty('--h', (100 * (1 + k * PACE[id].reduce((n, q) => n + q[1], 0))).toFixed(1));
   sec = {};
   for (const id of ['look', 'why', 'inside', 'flip', 'shutter', 'roll', 'finish', 'details', 'more', 'reserve', 'end']) {
     const e = $('#' + id);
     sec[id] = { t: e.offsetTop, h: e.offsetHeight, l: Math.max(1, e.offsetHeight - H) };
   }
-  maxS = Math.max(1, html.scrollHeight - innerHeight);
+  maxS = Math.max(1, html.scrollHeight - Math.max(innerHeight, $('#gl').offsetHeight)); // reachable whether or not the browser hides its own bars
   sec.end.l = Math.max(1, maxS - sec.end.t);
+  for (const id in sec) {
+    const s = sec[id],
+      list = PACE[id] || [[1, 1]],
+      all = list.reduce((n, q) => n + q[1], 0);
+    let d = 0;
+    s.at = [[0, 0], ...list.map(([p, n]) => [p, (s.l * (d += n)) / all])];
+    s.out = APPROACH[id] ? APPROACH[id][stage.tall ? 1 : 0] * H : s.l;
+  }
 }
 
 // upright windows: lower the eye if its reflection (our mark) would land on the headline.
@@ -448,8 +619,8 @@ function build(keep) {
   });
   tl.fromTo(
     '#lookSub',
-    { opacity: 1, y: 0 },
-    { opacity: 0, y: -40, duration: px('look', 0.06) - px('look', 0), immediateRender: false },
+    { autoAlpha: 1, y: 0 },
+    { autoAlpha: 0, y: -40, duration: px('look', 0.06) - px('look', 0), immediateRender: false },
     1,
   );
   tl.fromTo('#lookHint', { opacity: 1 }, { opacity: 0, duration: px('look', 0.04) - px('look', 0), immediateRender: false }, 1);
@@ -560,31 +731,40 @@ function build(keep) {
     }),
   );
   set('#apart', 'inside', 0.13, { opacity: 0 });
-  const capY = W(0.27, up(0.34)),
-    capX = W(0.26, 0);
+  // light falls in from above, on a phone straight down, on a wide screen from the upper left, clear of the words
+  const capY = W(0.2, up(0.34)),
+    capX = W(0.28, 0);
   to(C, 'inside', 0.172, 0.225, { az: W(5.4, 5.2), d: W(24, far(44)), sx: capX, sy: capY }, 'swing');
-  to(L, 'inside', 0.175, 0.225, { ry: W(-0.92, 0), rx: W(0.15, -1.02) }, 'swing');
+  to(L, 'inside', 0.175, 0.225, { ry: W(-0.92, 0), rx: W(-0.34, -1.02) }, 'swing');
   if (tall) {
     to(L, 'inside', 0.178, 0.225, { hold: 1 }, 'power1.in');
     to(L, 'inside', 0.472, 0.525, { hold: 0 }, 'power1.out');
   }
-  set(R, 'inside', 0.16, { p: 0, g: 1 });
+  set(R, 'inside', 0.16, { p: 0, g: 1, sun: 0.85, end: 2 });
   to(R, 'inside', 0.19, 0.25, { p: 0.345 });
   to(R, 'inside', 0.25, 0.32, { p: 0.4 });
+  // in the sun the blades close and only a needle gets through; when it gets dark they open and let all of it in
   to(L, 'inside', 0.318, 0.368, { pass: 1 }, 'power1.in');
-  to(C, 'inside', 0.318, 0.368, { az: W(2.0, 1.6), d: W(18.5, far(34)), sx: W(0.34, 0) }, 'swing');
-  to(L, 'inside', 0.318, 0.368, { ry: W(-0.62, 0), rx: W(0.1, -0.8) }, 'swing');
-  to(R, 'inside', 0.325, 0.375, { p: 0.44 });
+  to(L, 'inside', 0.318, 0.368, { gap: W(2.2, 2.4) }, 'swing');
+  to(C, 'inside', 0.318, 0.368, { az: W(1.2, 0.9), d: W(20, far(44)), sx: W(0.34, 0), sy: W(0.16, up(0.34)) }, 'swing');
+  to(L, 'inside', 0.318, 0.368, { ry: W(-0.8, 0), rx: W(-0.36, -0.98) }, 'swing');
+  to(R, 'inside', 0.325, 0.39, { p: 0.58 });
+  set(R, 'inside', 0.322, { end: W(2, 0.6) });
   set(L, 'inside', 0.16, { ap: 0.5 });
-  to(L, 'inside', 0.33, 0.365, { ap: 0.02 });
-  to(L, 'inside', 0.37, 0.465, { ap: 1 }, 'power1.inOut');
+  to(R, 'inside', 0.33, 0.365, { sun: 1, g: 1.2 }, 'power2.in');
+  to(L, 'inside', 0.34, 0.375, { ap: 0.02 }, 'power2.inOut');
+  to(R, 'inside', 0.405, 0.455, { sun: 0 }, 'power1.inOut');
+  to(L, 'inside', 0.415, 0.465, { ap: 1 }, 'power1.inOut');
   to(L, 'inside', 0.475, 0.525, { pass: 2 }, 'power1.in');
-  to(C, 'inside', 0.475, 0.53, { az: -5.4, ay: W(0.6, 0.8), d: W(24, far(47)), sx: W(0.22, 0), sy: W(0.22, up(0.4)) }, 'swing');
-  to(L, 'inside', 0.475, 0.53, { ry: W(-1.1, 0), rx: W(0.1, -1.18) }, 'swing');
+  to(L, 'inside', 0.475, 0.53, { gap: 0 }, 'swing');
+  to(C, 'inside', 0.475, 0.53, { az: -5.4, ay: W(0.6, 0.8), d: W(24, far(47)), sx: W(0.22, 0), sy: W(0.16, up(0.4)) }, 'swing');
+  to(L, 'inside', 0.475, 0.53, { ry: W(-1.08, 0), rx: W(-0.32, -1.18) }, 'swing');
+  to(R, 'inside', 0.475, 0.52, { sun: 0.85, g: 1 }, 'power1.inOut');
+  set(R, 'inside', 0.5, { end: 2 });
   to(R, 'inside', 0.48, 0.56, { p: 0.75 });
-  to(R, 'inside', 0.56, 0.63, { p: 1.0, g: W(1, 0.45) });
-  to(C, 'inside', 0.635, 0.685, { az: -8.6, ay: 0, d: W(23, far(44)), sx: W(0.3, 0), sy: W(0.27, up(0.38)) }, 'swing');
-  to(L, 'inside', 0.635, 0.685, { ry: W(-0.98, 0), rx: W(0.16, -1.05) }, 'swing');
+  to(R, 'inside', 0.56, 0.63, { p: 1.02 });
+  to(C, 'inside', 0.635, 0.685, { az: -8.6, ay: 0, d: W(23, far(44)), sx: W(0.3, 0), sy: W(0.24, up(0.38)) }, 'swing');
+  to(L, 'inside', 0.635, 0.685, { ry: W(-0.98, 0), rx: W(-0.28, -1.05) }, 'swing');
   to(L, 'inside', 0.765, 0.815, { pass: 3 }, 'power1.in');
   to(C, 'inside', 0.765, 0.82, { az: -4.9, ay: 2.6, d: W(17.5, far(38)), sx: W(0.26, 0), sy: W(0.2, up(0.3)) }, 'swing');
   to(L, 'inside', 0.765, 0.82, { ry: W(-0.86, 0), rx: W(-0.42, -1.3), rz: W(0, -Math.PI / 2 + 0.28) }, 'swing');
@@ -598,7 +778,7 @@ function build(keep) {
   hooks.push(() => {
     const p = prog('inside');
     if (p > 0.3 && p < 0.5) {
-      const f = 22 * Math.pow(0.95 / 22, clamp((p - 0.37) / 0.095));
+      const f = 22 * Math.pow(0.95 / 22, clamp((p - 0.415) / 0.05));
       $('#fnum').textContent = 'f/' + (f < 1.05 ? '0.95' : f < 10 ? f.toFixed(1) : Math.round(f));
     }
   });
@@ -729,7 +909,7 @@ function build(keep) {
     { opacity: 1, scale: 1, duration: px('end', 0.94) - px('end', 0.78) },
     px('end', 0.78),
   );
-  tl.fromTo('#wake', { autoAlpha: 0 }, { autoAlpha: 1, duration: px('end', 0.99) - px('end', 0.9) }, px('end', 0.9));
+  tl.fromTo('#wake,#endP', { autoAlpha: 0 }, { autoAlpha: 1, duration: px('end', 0.99) - px('end', 0.9) }, px('end', 0.9));
   tl.fromTo('.end-f', { opacity: 0 }, { opacity: 1, duration: px('end', 0.98) - px('end', 0.84) }, px('end', 0.84));
   tl.set({}, {}, maxS);
   mst = STILL ? null : ScrollTrigger.create({ animation: tl, start: 0, end: () => maxS, scrub: TOUCH ? 0.45 : 0.28 });
@@ -767,13 +947,19 @@ function after() {
     html.dataset.tone = t;
   }
   dialTurn();
+  const shut = prog('end') > 0.86;
+  if (shut !== footOn) {
+    footOn = shut;
+    $('.end-f').style.pointerEvents = shut ? '' : 'none'; // links nobody can see yet should not catch a tap
+  }
   const dOn = P > px('look', 0.035) && prog('end') < 0.8;
   if (dOn !== dialOn) {
     dialOn = dOn;
     gsap.to('#dial', { autoAlpha: dOn ? 1 : 0, duration: 0.5, overwrite: 'auto' });
   }
 }
-let dialOn = null;
+let dialOn = null,
+  footOn = null;
 
 /* ------------------------------------------------------------------ the ball */
 let ballPath = [],
@@ -1086,6 +1272,7 @@ function dialTurn() {
 let afOn = false,
   afDone = false;
 const gz = { x: 0, y: 0 };
+let lean = null; // set on phones
 function hint() {
   gsap.delayedCall(0.5, () => {
     if (afOn && !afDone) focusAt(innerWidth * 0.52, vh() * 0.55, true);
@@ -1151,41 +1338,66 @@ function flash(k = 1) {
 function interactions() {
   shutterButton();
   reserveButton();
-  // the eye looks at you, or at what it likes
-  const gx = gsap.quickTo(gz, 'x', { duration: 0.55, ease: 'power3.out' }),
-    gy = gsap.quickTo(gz, 'y', { duration: 0.55, ease: 'power3.out' });
+  // the eye looks at you, or where the phone leans, or at what it likes
+  const quick = (o, k, duration, ease = 'power3.out') => gsap.quickTo(o, k, { duration, ease }),
+    gx = quick(gz, 'x', 0.55),
+    gy = quick(gz, 'y', 0.55),
+    swayX = quick(stage.ptr, 'x', 1.1, 'power2.out'),
+    swayY = quick(stage.ptr, 'y', 1.1, 'power2.out');
   let last = 0;
   const look = (x, y) => {
-    const nx = clamp((x / innerWidth) * 2 - 1, -1, 1),
-      ny = clamp(1 - (y / innerHeight) * 2, -1, 1);
-    gx(nx * 0.92);
-    gy(ny * 0.72 - (stage.tall ? 0.05 : 0));
+    gx(x * 0.92);
+    gy(y * 0.72 - (stage.tall ? 0.05 : 0));
+  };
+  const point = e => {
+    const x = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1),
+      y = clamp(1 - (e.clientY / innerHeight) * 2, -1, 1);
+    look(x, y);
+    swayX(x);
+    swayY(-y);
     last = performance.now();
   };
-  addEventListener(
-    'pointermove',
-    e => {
-      look(e.clientX, e.clientY);
-      gsap.to(stage.ptr, {
-        x: (e.clientX / innerWidth) * 2 - 1,
-        y: (e.clientY / innerHeight) * 2 - 1,
-        duration: 1.1,
-        ease: 'power2.out',
-        overwrite: true,
-      });
-    },
-    { passive: true },
-  );
-  addEventListener('pointerdown', e => look(e.clientX, e.clientY), { passive: true });
+  addEventListener('pointermove', point, { passive: true });
+  addEventListener('pointerdown', point, { passive: true });
+  if (TOUCH && !STILL) {
+    const say = $('#tiltHint'),
+      hint = text => {
+        say.textContent = text;
+        say.hidden = false;
+      };
+    tilt.start();
+    gsap.delayedCall(1.5, () => {
+      if (tilt.asks && !tilt.live) hint('Tap the eye, then tilt');
+    });
+    let told = false,
+      was = [9, 9];
+    lean = dt => {
+      if (S.eye.a < 0.5 && S.lens.on < 0.5) return; // nothing on screen that would answer
+      const [x, y] = tilt.lean(dt);
+      if (!told) hint('Tilt to steer the eye');
+      told = true;
+      if (performance.now() - last < 900) return; // a finger on the glass comes first
+      if (Math.abs(x - was[0]) + Math.abs(y - was[1]) < 0.006) return; // a hand is never quite still
+      was = [x, y];
+      look(x, y);
+      swayX(x * 1.5);
+      swayY(-y * 1.5);
+    };
+  }
   const saccade = () => {
     if (performance.now() - last > 1800 && S.eye.a > 0.5) {
-      gsap.to(gz, { x: gsap.utils.random(-0.42, 0.42), y: gsap.utils.random(-0.22, 0.26), duration: 0.13, ease: 'power3.out' });
+      if (!tilt.live)
+        gsap.to(gz, { x: gsap.utils.random(-0.42, 0.42), y: gsap.utils.random(-0.22, 0.26), duration: 0.13, ease: 'power3.out' });
       if (Math.random() < 0.3) blink();
     }
     gsap.delayedCall(gsap.utils.random(0.8, 2.6), saccade);
   };
   if (!STILL) gsap.delayedCall(4, saccade);
-  $('#eyeHit').addEventListener('click', () => blink(true));
+  $('#eyeHit').addEventListener('click', async () => {
+    // on an iPhone the first tap asks for the sensors; whatever the answer, the eye blinks
+    if (tilt.asks && !tilt.live && !(await tilt.ask())) $('#tiltHint').hidden = true;
+    blink(true);
+  });
   $('#afHit').addEventListener('click', e => focusAt(e.clientX, e.clientY));
   // smooth scroll, on phones too
   if (!STILL) {
@@ -1225,7 +1437,7 @@ function interactions() {
       }
     });
   });
-  $('#wake').addEventListener('click', () => cut(() => jump(0)));
+  if (!STILL) goRound();
   // tiles
   gsap.set('[data-tile]', { transformPerspective: 1100, opacity: STILL ? 1 : 0 });
   ScrollTrigger.batch('[data-tile]', {
@@ -1347,6 +1559,7 @@ function tick(time, dt) {
     built = 0;
     after();
   }
+  if (lean && tilt.live) lean(dt / 1000);
   S.gaze.x = gz.x * (1 - clamp(prog('look') * 3));
   S.gaze.y = gz.y * (1 - clamp(prog('look') * 3));
   if (P > sec.reserve.t) {

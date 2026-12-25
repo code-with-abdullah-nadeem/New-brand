@@ -34,12 +34,18 @@ const balloon = shot('balloon'),
           <p>
             ØYE 1 is a camera that is only a lens. Look&nbsp;through it, press once, and see the photo at&nbsp;breakfast tomorrow.
           </p>
-          <a class="btn" href="/try" data-lock>
-            <span>Look through it</span>
-          </a>
+          <div class="look-b">
+            <a class="btn" href="/try" data-lock>
+              <span>Look through it</span>
+            </a>
+            <button class="btn btn-line" type="button" data-motion data-lock hidden>
+              <span>Turn motion off</span>
+            </button>
+          </div>
         </div>
         <p class="look-hint" id="lookHint">
-          Scroll to let the light in
+          <span>Scroll to let the light in</span>
+          <span id="tiltHint" hidden></span>
         </p>
         <div class="cap" data-cap="look" data-in=".45" data-out=".68">
           <h2>It is a lens. That&nbsp;is the whole camera.</h2>
@@ -81,7 +87,8 @@ const balloon = shot('balloon'),
         <Pic
           class="fb"
           name="fb_open"
-          alt="The lens taken apart: front ring, glass, iris, focus ring, half mirror, battery and shell in a row"
+          tall="fb_open_tall"
+          alt="The lens taken apart, with light running through it: front ring, glass, iris, focus ring, half mirror, battery and shell in a row"
         />
         <h2 class="apart" id="apart" aria-label="Take it apart">
           <span>Take it</span> <span>apart</span>
@@ -270,16 +277,16 @@ const balloon = shot('balloon'),
           </div>
         </article>
         <article class="t t-days" data-tile>
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <path class="d0" d="M52 146A66 66 0 1 1 148 146" />
-            <path class="d1" id="dArc" d="M52 146A66 66 0 1 1 148 146" />
-          </svg>
-          <div class="tx">
+          <div class="gauge">
+            <svg viewBox="21 21.5 158 134" aria-hidden="true">
+              <path class="d0" d="M52 146A66 66 0 1 1 148 146" />
+              <path class="d1" id="dArc" d="M52 146A66 66 0 1 1 148 146" />
+            </svg>
             <h3>
-              <span id="days">11</span> days
+              <span id="days">11</span> <small>days</small>
             </h3>
-            <p>On one charge. Most of that is spent waiting for you to notice&nbsp;something.</p>
           </div>
+          <p>On one charge. Most of that is spent waiting for you to notice&nbsp;something.</p>
         </article>
       </div>
     </section>
@@ -316,6 +323,9 @@ const balloon = shot('balloon'),
         <button class="btn end-b" id="wake" type="button" data-lock>
           <span>Wake it up</span>
         </button>
+        <p class="end-p" id="endP">
+          Or keep scrolling, and it&nbsp;starts again.
+        </p>
         <div class="end-f">
           <Foot />
         </div>
