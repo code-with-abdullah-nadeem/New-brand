@@ -425,105 +425,11 @@ let sec = {},
   shutY = 0;
 let VH = 0;
 const vh = () => VH || (VH = $('#look .stage').offsetHeight); // measured once per layout, never per frame
-
-/* How much scrolling each stretch of a scene takes: [up to this point of the scene, screens].
-   Points are what the timeline below is written in. To make the story longer or shorter, change the screens here:
-   the height of every scene follows from them. */
-const PACE = {
-  look: [
-    [0.27, 0.55],
-    [0.45, 0.4],
-    [0.68, 0.55],
-    [0.73, 0.1],
-    [0.93, 0.5],
-    [1, 0.1],
-  ],
-  inside: [
-    [0.055, 0.15],
-    [0.172, 0.45],
-    [0.185, 0.05],
-    [0.315, 0.6],
-    [0.345, 0.12],
-    [0.472, 0.95],
-    [0.525, 0.2],
-    [0.635, 0.5],
-    [0.655, 0.08],
-    [0.765, 0.45],
-    [0.785, 0.08],
-    [0.885, 0.47],
-    [1, 0.45],
-  ],
-  flip: [
-    [0.05, 0.08],
-    [0.31, 0.55],
-    [0.4, 0.12],
-    [0.52, 0.45],
-    [0.56, 0.08],
-    [0.74, 0.5],
-    [0.78, 0.07],
-    [1, 0.4],
-  ],
-  shutter: [
-    [0.74, 1.4],
-    [0.77, 0.05],
-    [0.97, 0.5],
-    [1, 0.05],
-  ],
-  roll: [
-    [0.1, 0.2],
-    [0.3, 0.55],
-    [0.39, 0.25],
-    [0.52, 0.45],
-    [0.6, 0.22],
-    [0.71, 0.42],
-    [0.79, 0.22],
-    [0.9, 0.42],
-    [1, 0.25],
-  ],
-  finish: [
-    [0.34, 0.5],
-    [0.67, 0.5],
-    [1, 0.5],
-  ],
-  end: [[1, 0.75]],
-};
-// before a scene is pinned and after it lets go, one unit of progress is this many screens: [wide, upright]
-const APPROACH = {
-  look: [4, 3.1],
-  inside: [7.8, 6.2],
-  flip: [4.4, 3.4],
-  shutter: [3.8, 2.9],
-  roll: [6.1, 4.8],
-  finish: [3.2, 2.4],
-};
-const px = (id, p) => {
-  // section progress -> scroll px
-  const s = sec[id];
-  if (p <= 0) return s.t + p * s.out;
-  if (p >= 1) return s.t + s.l + (p - 1) * s.out;
-  let i = 0;
-  while (p > s.at[i + 1][0]) i++;
-  const [a, b] = [s.at[i], s.at[i + 1]];
-  return s.t + a[1] + ((p - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
-};
-const prog = (id, y = P) => {
-  // and back
-  const s = sec[id];
-  if (!s) return 0;
-  const d = y - s.t;
-  if (d <= 0) return d / s.out;
-  if (d >= s.l) return 1 + (d - s.l) / s.out;
-  let i = 0;
-  while (d > s.at[i + 1][1]) i++;
-  const [a, b] = [s.at[i], s.at[i + 1]];
-  return a[0] + ((d - a[1]) / (b[1] - a[1])) * (b[0] - a[0]);
-};
+const px = (id, p) => sec[id].t + sec[id].l * p; // section progress -> scroll px
+const prog = (id, y = P) => (sec[id] ? (y - sec[id].t) / Math.max(1, sec[id].l) : 0);
 function measure() {
   VH = 0;
-  const H = vh(),
-    k = innerWidth < 900 ? 0.92 : 1;
-  for (const id in PACE)
-    $('#' + id).style.setProperty('--h', (100 * (1 + k * PACE[id].reduce((n, q) => n + q[1], 0))).toFixed(1));
+  const H = vh();
   sec = {};
   for (const id of ['look', 'why', 'inside', 'flip', 'shutter', 'roll', 'finish', 'details', 'more', 'reserve', 'end']) {
     const e = $('#' + id);
@@ -531,14 +437,6 @@ function measure() {
   }
   maxS = Math.max(1, html.scrollHeight - Math.max(innerHeight, $('#gl').offsetHeight)); // reachable whether or not the browser hides its own bars
   sec.end.l = Math.max(1, maxS - sec.end.t);
-  for (const id in sec) {
-    const s = sec[id],
-      list = PACE[id] || [[1, 1]],
-      all = list.reduce((n, q) => n + q[1], 0);
-    let d = 0;
-    s.at = [[0, 0], ...list.map(([p, n]) => [p, (s.l * (d += n)) / all])];
-    s.out = APPROACH[id] ? APPROACH[id][stage.tall ? 1 : 0] * H : s.l;
-  }
 }
 
 // upright windows: lower the eye if its reflection (our mark) would land on the headline.

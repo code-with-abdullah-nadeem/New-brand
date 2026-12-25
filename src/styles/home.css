@@ -24,16 +24,37 @@ main {
 .more {
   opacity: 0.999;
 } /* .999: keeps Chrome from clipping the fixed canvas behind an opaque layer */
-/* how tall each scene is follows from PACE in scripts/home.js */
+.s-look {
+  --h: 500;
+}
+.s-inside {
+  --h: 880;
+}
+.s-flip {
+  --h: 540;
+}
+.s-shutter {
+  --h: 480;
+}
+.s-roll {
+  --h: 710;
+}
+.s-finish {
+  --h: 420;
+}
+.s-end {
+  --h: 220;
+}
 .scene {
   position: relative;
-  height: calc(var(--h, 300) * 1vh);
-  height: calc(var(--h, 300) * 1svh);
+  height: calc(var(--h) * 1vh);
+  height: calc(var(--h) * 1svh);
 }
-/* the photo is already there when the fall ends, so its words may come in early */
-html:not(.calm) .s-flip {
-  margin-top: -50vh;
-  margin-top: -50svh;
+@media (max-width: 899px) {
+  .scene {
+    height: calc(var(--h) * 0.82vh);
+    height: calc(var(--h) * 0.82svh);
+  }
 }
 .stage {
   position: sticky;
@@ -268,7 +289,7 @@ html.boot .nav {
 
 /* ---------- 2. why */
 .why {
-  padding: 14vh var(--gut) 28vh;
+  padding: 14vh var(--gut) 44vh;
 }
 .why-t {
   max-width: 1320px;
@@ -637,30 +658,28 @@ html.boot .nav {
 .bento {
   display: grid;
   gap: 12px;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 .t {
   position: relative;
-  border-radius: 20px;
+  border-radius: 24px;
   overflow: hidden;
-  min-height: 272px;
+  min-height: 340px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 16px;
+  padding: 24px;
   background: var(--paper);
   isolation: isolate;
   transform-origin: 50% 0;
 }
 .t h3 {
-  font-size: clamp(28px, 8.2vw, 56px);
+  font-size: 44px;
   line-height: 0.92;
 }
 .t p {
   margin-top: 6px;
   max-width: 32ch;
-  font-size: 18px;
-  line-height: 1.2;
 }
 .t > img {
   position: absolute;
@@ -681,11 +700,7 @@ html.boot .nav {
 .t-glass {
   background: #000;
   color: #fff;
-  grid-column: 1/-1;
-  min-height: clamp(320px, 88vw, 560px);
-}
-.t-glass h3 {
-  font-size: clamp(40px, 11vw, 64px);
+  min-height: 460px;
 }
 .t-glass p,
 .t-rain p {
@@ -693,6 +708,7 @@ html.boot .nav {
 }
 .t-rain {
   color: #fff;
+  min-height: 380px;
   background: #000;
 }
 .t-rain::after,
@@ -708,15 +724,15 @@ html.boot .nav {
   opacity: 0.76;
 }
 .t-rain::after {
-  height: 88%;
-  opacity: 0.92;
+  height: 78%;
+  opacity: 0.9;
 }
 .t-gram {
   background: var(--iris);
   justify-content: space-between;
 }
 .big {
-  font-size: clamp(84px, 25.5vw, 220px);
+  font-size: clamp(180px, 58vw, 330px);
   line-height: 0.76;
   display: flex;
   padding-top: 14px;
@@ -738,11 +754,10 @@ html.boot .nav {
   background: #dfe5e3;
 }
 .shoot {
-  --d: 116px;
   align-self: center;
-  width: var(--d);
-  height: var(--d);
-  margin: 10px 0 18px;
+  width: 176px;
+  height: 176px;
+  margin: 24px 0;
   border-radius: 50%;
   background: #c3cbc9;
   box-shadow:
@@ -752,8 +767,8 @@ html.boot .nav {
   place-items: center;
 }
 .shoot i {
-  width: 77%;
-  height: 77%;
+  width: 136px;
+  height: 136px;
   border-radius: 50%;
   background: var(--iris);
   box-shadow:
@@ -770,7 +785,7 @@ html.boot .nav {
   position: relative;
   container-type: inline-size;
   align-self: center;
-  width: min(100%, 300px);
+  width: min(100%, 240px);
   aspect-ratio: 158/134;
 }
 .gauge svg {
@@ -814,20 +829,6 @@ html.boot .nav {
 .d1 {
   stroke: #000;
 }
-@media (min-width: 600px) {
-  .t {
-    padding: 24px;
-    min-height: 340px;
-  }
-  .t p {
-    font-size: var(--m);
-    line-height: 1.28;
-  }
-  .shoot {
-    --d: 176px;
-    margin: 24px 0;
-  }
-}
 @media (min-width: 900px) {
   .bento {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -835,7 +836,6 @@ html.boot .nav {
   }
   .t {
     padding: 32px;
-    border-radius: 24px;
   }
   .t-glass {
     grid-column: span 7;
@@ -852,9 +852,11 @@ html.boot .nav {
   .big {
     font-size: clamp(230px, 24.6vw, 470px);
   }
-  .t h3,
-  .t-glass h3 {
+  .t h3 {
     font-size: clamp(52px, 4.6vw, 84px);
+  }
+  .gauge {
+    width: min(100%, 300px);
   }
   .gauge h3 {
     font-size: 47cqi;
@@ -875,21 +877,6 @@ html.boot .nav {
   background: #fff;
   color: #000;
   --mut: #475150;
-  padding: 40px 0 24px;
-}
-.more .lid {
-  font-size: clamp(72px, 21.5vw, 150px);
-}
-.more .more-r {
-  padding: 10px var(--gut) 8px;
-}
-@media (min-width: 900px) {
-  .more {
-    padding: 64px 0 40px;
-  }
-  .more .lid {
-    font-size: min(11.5vw, 200px);
-  }
 }
 /* ---------- 10. reserve */
 .res {

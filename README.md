@@ -40,7 +40,7 @@ Your own photos on `/photos` appear at 7 the next morning. To see them at once, 
 - Every page is written as a complete still version first. `src/scripts/boot.js` switches to the moving one before the first paint, and only if the browser has real 3D and the visitor has not asked for less motion. If anything fails later, the still page comes back.
 - When a device is too slow, the 3D gives up pixels before it gives up smoothness (`steady` in `core.js`).
 - **Motion is the visitor's choice.** Next to "Look through it", in the bar and in the menu there is a switch between the moving and the still version. It is remembered on every page. `/?still` links straight to the still version. `/try` always runs, because nothing there moves unless you move it.
-- **The length of the story** is one table: `PACE` at the top of the timeline in `home.js`, in screens of scrolling per stretch. The heights follow from it.
+- **The length of the story** is `--h` at the top of `home.css`, in hundredths of a screen per scene. The timeline in `home.js` is written in fractions of a scene, so it stretches with it.
 - **The light** is in `src/gl/light.js`. The scroll says how far it has come (`ray.p`), how strong it is (`ray.g`) and whether it is noon or dusk (`ray.sun`); the blades, the glass and the mirror answer to it.
 - **The loop** is `goRound` in `home.js`. The page does end, so the footer can be reached. Only a new pull past the end wakes the eye again.
 - **Tilt** is `tilt.js`. Android starts by itself, an iPhone has to be asked, and only after a tap on the eye. It needs `accelerometer=(self), gyroscope=(self)` in `vercel.json`; `npm test` fails without them.
